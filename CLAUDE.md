@@ -39,8 +39,10 @@ keep the benchmark framework-agnostic (ADR 0001).
 
 ## Layout
 
-- `src/crafter_rtfm/` — the package (env, mechanisms, manual generation, harness) — not yet built
-- `tests/` — pytest; the P1 validation gate belongs here once the env exists
+- `src/crafter_rtfm/` — the package (env, mechanisms, manual generation, harness). P0 done:
+  `env.py` (gym `Dict{image,manual}` wrapper), `manual.py` (`Manual`/`ManualSource`); mechanisms
+  + full harness land in P1+. Architecture: `knowledge/design/env-architecture.md`
+- `tests/` — pytest; `test_p0_env.py` covers P0; the P1 validation gate belongs here next
 - `knowledge/` — the curated, agent-maintained knowledge base (see below)
 - `.claude/` — this project's own skills + subagents (see below); `scripts/` — repo tooling
 

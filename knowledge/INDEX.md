@@ -9,6 +9,7 @@ This project's own synthesis — the requirements/spec and build strategy (disti
 the field-knowledge concepts; ADRs in Decisions record the frozen calls these elaborate).
 
 - [requirements](design/requirements.md) — THE SPEC: read-to-learn-dynamics grounding benchmark on Crafter; mandatory-reading mechanisms (R1/R2/R3), manual generation, verification harness, baselines, phased build with the P1 gate (draft, source of truth)
+- [env-architecture](design/env-architecture.md) — the `crafter_rtfm` package structure + the load-bearing invariants P1+ must respect: the info-vs-obs leakage boundary, single-entropy-source determinism, gym contract, harness/mechanism extension points (draft, P0 implemented)
 
 ## Concepts
 

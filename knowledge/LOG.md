@@ -92,3 +92,29 @@ oracle + no-text as the baseline set (Messenger anchors: oracle ≈96%, no-groun
 ≈0–2%). `0001-verify-gap` is `owner: human`/`draft` pending the maintainer's review.
 
 Next: P0 — wrap Crafter as a gym `Dict{image, manual}` env with a dummy manual, end to end.
+
+## [2026-06-14] curation | milestone: P0 — Crafter wrapped as a gym Dict{image,manual} env
+
+First env code. `src/crafter_rtfm/`: `manual.py` (`Manual(text, facts)` + `ManualSource`
+protocol + `DummyManualSource`), `env.py` (`CrafterRTFMEnv` + `ManualMode` enum),
+`__init__.py` (registers `CrafterRTFM-P0-v0`). `tests/test_p0_env.py` — 10 tests incl.
+gymnasium `check_env`; all green, ruff clean.
+
+Code-review (inlined code-reviewer contract on a general-purpose agent, since the custom
+subagent isn't registered until next session) caught one **blocker**: the wrapper hardcoded
+Crafter's base seed to 0, so *unseeded* resets replayed one frozen world/manual tape across
+processes — biasing any eval that gathers episodes without an explicit per-episode seed.
+Fixed: pass `seed=None` at construction (Crafter draws a random base seed, matching vanilla
+Crafter); added `test_unseeded_envs_sample_independently`. Reviewer confirmed (traced to
+source) the leakage plumbing, seed-pinning reproducibility, and terminated/truncated
+recovery are correct.
+
+Knowledge: new `design/env-architecture.md` records the three load-bearing invariants P1+
+must respect — (1) the leakage boundary (`facts` only in `info`, never in obs; the rendered
+text is the sole rule channel the harness ablates), (2) single-entropy-source determinism
+(manual rng from Crafter's own (seed, episode), not `self.np_random`), (3) the gym contract
+(discount→terminated/truncated, `Text(min_length=0)`). INDEX + CLAUDE layout updated.
+
+Next: P1 — R1 randomized recipes + templated manual + the harness (correct/none/swapped),
+then the critical validation gate (`/validate-gate`): no-text RL must FAIL, oracle must
+SOLVE. Pre-register the gate thresholds before building.
