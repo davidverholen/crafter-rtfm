@@ -13,11 +13,27 @@ the field-knowledge concepts; ADRs in Decisions record the frozen calls these el
 ## Concepts
 
 Field knowledge — techniques and phenomena that hold independent of this project.
-(Empty for now; grounded-language background gets ingested here from the QUEUE.)
+
+- [read-to-learn-dynamics](concepts/read-to-learn-dynamics.md) — text = the *rules* of this
+  episode (our target) vs instruction-following (text = a goal); what makes reading provably
+  mandatory: per-episode randomization, train/eval referent disjointness, co-occurrence
+  neutrality, identical-obs/different-reward (current)
 
 ## Papers
 
-(Empty for now; prior art is queued in `sources/QUEUE.md` and ingested via `/ingest-source`.)
+Prior art ingested in the verify-gap-first pass (2026-06-14). Each carries a three-axis gap
+verdict + what-to-steal.
+
+- [craftext-2025](papers/craftext-2025.md) — instruction-following on Craftax (JAX); closest
+  by world, wrong task type + framework-locked → doesn't fill gap (current)
+- [rtfm-zhong-2020](papers/rtfm-zhong-2020.md) — the read-to-learn-dynamics namesake; tiny
+  symbolic grid → doesn't fill gap; steal randomization protocol + txt2π/FiLM² (current)
+- [messenger-emma-hanjie-2021](papers/messenger-emma-hanjie-2021.md) — referent-swap (our R2)
+  + EMMA entity↔text attention baseline; tiny grid → doesn't fill gap (current)
+- [silg-zhong-2021](papers/silg-zhong-2021.md) — multi-env grounding benchmark, symbolic by
+  design; the decisive gap-PASS; steal unified interface + eval conventions (current)
+- [ldd-zhong-2022](papers/ldd-zhong-2022.md) — Language Dynamics Distillation; a *method* to
+  ship as a stronger baseline (pretrain language-conditioned dynamics → distill into RL) (current)
 
 ## Decisions (ADRs)
 
@@ -25,9 +41,11 @@ Field knowledge — techniques and phenomena that hold independent of this proje
 
 ## Experiments
 
-(Empty for now; build/validation runs land here — the P1 validation gate is the first.)
+- [0001-verify-gap](experiments/0001-verify-gap.md) — verify-gap-first gate: no existing env
+  fills rich-world + read-to-learn-dynamics + framework-agnostic → **gate PASSES, build
+  proceeds** (draft, awaiting human review)
 
 ## Wanted pages (linked but not yet written)
 
-- Prior-art paper pages (CrafText, RTFM, Messenger/EMMA, SILG, LDD) — queued for ingest
-  in `sources/QUEUE.md` (verify-gap-first gate).
+- (none open — prior-art paper pages now written; new wants get added here as `[[links]]`
+  are introduced)

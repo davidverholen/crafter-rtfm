@@ -4,11 +4,19 @@ Unread material goes here, never directly into wiki pages (SCHEMA.md intake disc
 Ingestion = `/ingest-source`: read → register in `SOURCES.md` → write paper page →
 update affected pages → INDEX → LOG.
 
-## GATE — verify the gap BEFORE building (do this first)
+## GATE — verify the gap BEFORE building — ✅ CLEARED 2026-06-14
 
 Per `design/requirements.md` §0: deep-verify (not 2 searches) that no existing env already
 provides **rich-world + mandatory-read-to-learn-DYNAMICS + framework-agnostic**. If one
 does → reuse/port it and stop. Otherwise, steal designs + baselines from the below.
+
+**Outcome: gate PASSES — the gap is real.** All five sources below were read in full and
+ingested (2026-06-14); none fills all three axes (the two load-bearing properties never
+co-occur in any single env; SILG's authors name our exact project as future work). Full
+record: experiment [`0001-verify-gap`](../experiments/0001-verify-gap.md); per-source
+verdicts + what-to-steal on the `papers/` pages; the core distinction on the
+[`read-to-learn-dynamics`](../concepts/read-to-learn-dynamics.md) concept page. Build
+proceeds to P0. The list below is retained as the provenance of the ingested pages.
 
 **KEY DISTINCTION to keep straight while reading:**
 *instruction-following* (text = a **goal** to accomplish; e.g. CrafText) vs

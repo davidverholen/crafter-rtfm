@@ -57,10 +57,38 @@ tracked files); the missing `_schema/templates/paper.md` (with a mandatory gap-v
 section) and `sources/SOURCES.md` registry, both referenced by the ingest flow.
 
 The publish gate immediately caught pre-existing leaks from the bootstrap commit:
-sanitized `/home/dave/...` paths in `docs/kickoff-prompt.md` and a personal name in this
+sanitized absolute home paths in `docs/kickoff-prompt.md` and a personal name in this
 LOG (→ "the crafter-rtfm author"; LICENSE retains it as the MIT carve-out). Verify clean:
 ruff passes, publish_check OK, no tests yet (env unbuilt — expected).
 
 Next: Phase 1 — the verify-gap-first literature pass (ingest CrafText, RTFM,
 Messenger/EMMA, SILG, LDD via `/ingest-source` + `paper-reader`), then record the gap
 finding before any env code.
+
+## [2026-06-14] ingest | verify-gap-first prior-art pass (CrafText, RTFM, Messenger/EMMA, SILG, LDD)
+
+Phase 1 hard gate cleared. Deep-read all five queued sources in full (ar5iv + official
+repos), one parallel reader agent each, every arXiv id verified at read time. (Note: the
+custom `paper-reader`/`curator` subagents authored last milestone aren't registered until
+next session, so this used `general-purpose` agents with the paper-reader contract inlined,
+and the bookkeeping was done in the main loop.)
+
+Pages written (all `status: current`, `verified: true`, `read_state: read`):
+`papers/craftext-2025`, `papers/rtfm-zhong-2020`, `papers/messenger-emma-hanjie-2021`,
+`papers/silg-zhong-2021`, `papers/ldd-zhong-2022`; concept `read-to-learn-dynamics` (the
+core distinction + the four mechanisms that make reading provably mandatory). SOURCES.md
+registered all five (verified 2026-06-14); QUEUE.md gate marked CLEARED; INDEX updated
+(papers, concept, experiment; Wanted-pages cleared).
+
+**Finding (experiment `0001-verify-gap`, the decisive record): gate PASSES — the gap is
+real, no reuse/port-and-stop.** No env fills rich-world + mandatory-read-to-learn-DYNAMICS
++ framework-agnostic at once: where text = rules (RTFM, Messenger) the world is a small
+symbolic grid; where the world is rich (CrafText/Craftax, ALFWorld, Touchdown) text = a
+goal (and SILG further symbolizes everything). SILG's authors name "a visually rich
+multi-environment grounding benchmark" as future work — crafter-rtfm's mandate. Designs/
+baselines stolen and recorded: per-episode randomization + train/eval referent disjointness
++ co-occurrence neutrality (R1/R2); RTFM Rock-Paper-Scissors minimal unit; EMMA + LDD +
+oracle + no-text as the baseline set (Messenger anchors: oracle ≈96%, no-grounding floor
+≈0–2%). `0001-verify-gap` is `owner: human`/`draft` pending the maintainer's review.
+
+Next: P0 — wrap Crafter as a gym `Dict{image, manual}` env with a dummy manual, end to end.
