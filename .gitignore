@@ -1,0 +1,24 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Editor / IDE (personal workflow config; keep local)
+.vscode/
+
+# Eval / run artifacts
+runs/
+*.ckpt
+*.pt
+
+# Knowledge base raw source binaries (registered in sources/SOURCES.md)
+knowledge/sources/files/
+
+# Local-only, never-committed working context.
+.local/

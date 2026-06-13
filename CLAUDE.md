@@ -1,0 +1,71 @@
+# crafter-rtfm
+
+A standalone, pip-installable **benchmark environment**: a read-the-manual-to-learn-the-
+dynamics grounding benchmark built on the original Crafter. This is a benchmark-env **build
+project** — the deliverable is the env + its grounding-verification harness, built to spec.
+
+**Source of truth: [`knowledge/design/requirements.md`](knowledge/design/requirements.md).**
+Read it before any design or implementation work. `knowledge/INDEX.md` navigates the rest.
+
+## The two hard gates (do not skip)
+
+1. **Verify-gap-FIRST.** Before writing *any* env code, read the prior art queued in
+   [`knowledge/sources/QUEUE.md`](knowledge/sources/QUEUE.md) (CrafText, RTFM,
+   Messenger/EMMA, SILG, LDD) — a deep literature pass, not two searches. Confirm the gap is
+   real: *rich-world + mandatory-read-to-learn-DYNAMICS + framework-agnostic*. If an existing
+   env already fills it, reuse/port it and stop. Steal designs + baselines from the prior art.
+2. **P1 validation gate** (the critical build milestone). After R1 randomized recipes +
+   templated manual + the harness: **no-text RL must FAIL and the oracle must SOLVE**, and a
+   manual-conditioned agent must beat no-text. If no-text still solves it, the env design
+   failed — fix it before continuing. Wire this gate in as a test.
+
+Keep the core distinction straight: instruction-following (text = goal) is *not* our target;
+reading-to-learn-dynamics (text = the rules) is.
+
+## Commands
+
+```bash
+uv run pytest -q                          # tests (keep the suite fast)
+uv run ruff check . && uv run ruff format .   # lint/format
+```
+
+uv-managed (Python 3.12). The env core stays free of deep-learning deps (no torch/jax) —
+keep the benchmark framework-agnostic (ADR 0001).
+
+## Layout
+
+- `src/crafter_rtfm/` — the package (env, mechanisms, manual generation, harness) — not yet built
+- `tests/` — pytest; the P1 validation gate belongs here once the env exists
+- `knowledge/` — the curated, agent-maintained knowledge base (see below)
+
+## Knowledge base — binding rules
+
+`knowledge/` is an agent-maintained wiki run under a context-architecture operating model.
+Full conventions: [`knowledge/_schema/SCHEMA.md`](knowledge/_schema/SCHEMA.md); process:
+[`knowledge/_schema/PROCESS.md`](knowledge/_schema/PROCESS.md). The short version every
+session must follow:
+
+1. **Start from [`knowledge/INDEX.md`](knowledge/INDEX.md)**; load only pages relevant to
+   the task (minimum needed context — never bulk-load the wiki). For env-design work,
+   `design/requirements.md` is authoritative.
+2. **Respect frontmatter**: `status: stub|stale` or `verified: false` pages must not be
+   cited as authority. `owner: human` pages (all of `decisions/`, the requirements, schema)
+   — propose changes, don't silently rewrite meaning.
+3. **Unread material goes to [`knowledge/sources/QUEUE.md`](knowledge/sources/QUEUE.md)**,
+   never directly into wiki pages. Ingestion = `/ingest-source`.
+4. **Route learnings before ending a session** that produced any: validation outcomes →
+   `knowledge/experiments/`, design choices → propose ADR, corrections → fix page + LOG
+   entry. Routing table in PROCESS.md.
+5. **Append to [`knowledge/LOG.md`](knowledge/LOG.md)** whenever the wiki changed.
+6. **Milestone = curate + commit**: after every meaningful unit of work (a build phase done,
+   a validation gate cleared), verify (tests/lint) → curate the KB → commit everything. No
+   milestone leaves uncommitted changes; no commit carries an uncurated KB.
+
+## Code conventions
+
+- Python 3.12, ruff (line length 100, select `E,F,I,UP,B,SIM`), type hints on public APIs.
+- Gymnasium interface; deterministic seeds → reproducible (world, rules, manual).
+- Modules carry docstrings that link to the relevant `knowledge/` page instead of
+  re-explaining the design.
+- Every validation run is reproducible: seed, commit hash, and command line recorded in its
+  `knowledge/experiments/` page.
