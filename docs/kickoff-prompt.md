@@ -1,7 +1,7 @@
 # Kickoff prompt — implementing crafter-rtfm
 
-Paste the block below into a fresh Claude (Opus) session opened in this repo
-(`/home/dave/src/crafter-rtfm/`). It orients the session, sets the operating model, and
+Paste the block below into a fresh Claude (Opus) session opened in this repo. It
+orients the session, sets the operating model, and
 tells it to build its own tooling before building the env.
 
 ---
@@ -37,7 +37,7 @@ definitions). At minimum consider:
 - a project-specific **/validate-gate** skill that runs the benchmark's own validation gate
   (a no-text RL agent must FAIL and an oracle must SOLVE — the proof that reading is mandatory).
 
-You may adapt the parent project's skills/agents at `/home/dave/src/world-model/.claude/` as a
+You may adapt the parent world-model project's skills/agents (its `.claude/`) as a
 starting point, but tailor them to a *build* project. Set up a model-delegation convention if useful.
 
 **Phase 1 — verify the gap (MANDATORY, before any env code).** Ingest the prior art in

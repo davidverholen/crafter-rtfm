@@ -35,5 +35,32 @@ points are a direct, unfakeable grounding signal. Added as the HEADLINE mechanis
 requirements.md (with the critical per-episode-randomization rule: triggers must vary each
 episode or the agent memorizes once and stops reading); led the Purpose, README, and CLAUDE
 mission with it. LICENSE corrected to a legally-clean dual-copyright MIT: retains Crafter (c)
-2021 Danijar Hafner (MIT requires it for derivatives) + adds (c) 2026 David Verholen for
-crafter-rtfm. Crafter verified MIT from the installed package.
+2021 Danijar Hafner (MIT requires it for derivatives) + adds (c) 2026 the crafter-rtfm
+author for crafter-rtfm. Crafter verified MIT from the installed package.
+
+## [2026-06-14] curation | milestone: Phase-0 build tooling
+
+Built this project's own skills + subagents (`.claude/`) before any env code, tailored to
+a benchmark-env *build* project (adapted from the world-model sibling's research-training
+tooling). Skills: `/milestone` (verify → curate → commit), `/ingest-source`, `/kb-lint`,
+`/run-experiment`, and the project-specific `/validate-gate` (runs the mandatory-reading
+ablation — no-text RL must FAIL, oracle must SOLVE — and refuses to report PASS otherwise,
+encoding the §7 hard gate as procedure). Subagents: `code-reviewer` (Opus; hunts the
+benchmark-specific failure modes — env-content leakage, broken determinism, harness/metric/
+gate integrity, framework-agnostic core), `curator` (Sonnet; KB bookkeeping), `paper-reader`
+(Sonnet; deep-reads one queued paper → gap verdict + page draft, for fanning out the
+verify-gap-first pass). Model-delegation convention recorded in CLAUDE.md.
+
+Supports added: `scripts/publish_check.sh` — a depersonalization gate wired into
+`/milestone`-verify (no personal email / home path / hostname / name-outside-LICENSE in
+tracked files); the missing `_schema/templates/paper.md` (with a mandatory gap-verdict
+section) and `sources/SOURCES.md` registry, both referenced by the ingest flow.
+
+The publish gate immediately caught pre-existing leaks from the bootstrap commit:
+sanitized `/home/dave/...` paths in `docs/kickoff-prompt.md` and a personal name in this
+LOG (→ "the crafter-rtfm author"; LICENSE retains it as the MIT carve-out). Verify clean:
+ruff passes, publish_check OK, no tests yet (env unbuilt — expected).
+
+Next: Phase 1 — the verify-gap-first literature pass (ingest CrafText, RTFM,
+Messenger/EMMA, SILG, LDD via `/ingest-source` + `paper-reader`), then record the gap
+finding before any env code.

@@ -42,6 +42,23 @@ keep the benchmark framework-agnostic (ADR 0001).
 - `src/crafter_rtfm/` — the package (env, mechanisms, manual generation, harness) — not yet built
 - `tests/` — pytest; the P1 validation gate belongs here once the env exists
 - `knowledge/` — the curated, agent-maintained knowledge base (see below)
+- `.claude/` — this project's own skills + subagents (see below); `scripts/` — repo tooling
+
+## Project tooling (`.claude/`)
+
+Build/maintain procedure lives in skills; bounded sub-tasks delegate to subagents.
+
+- Skills: `/milestone` (verify → curate → commit), `/ingest-source` (prior art → KB),
+  `/kb-lint` (KB health), `/run-experiment` (pre-register → run → experiment page), and
+  `/validate-gate` — the project-specific gate that proves reading is mandatory (no-text
+  RL *fails*, oracle *solves*; refuses PASS otherwise).
+- Subagents: `code-reviewer` (correctness review of env/harness diffs — content leakage,
+  determinism, harness/metric/gate integrity), `curator` (KB bookkeeping), `paper-reader`
+  (deep-read one queued paper → gap verdict + page draft).
+- `scripts/publish_check.sh` — depersonalization gate (run in `/milestone`-verify); the
+  repo stays public-ready: no personal identity in tracked files except the LICENSE.
+- Model delegation: main loop (build/design/decisions) + `code-reviewer` on Opus;
+  `curator` + `paper-reader` on Sonnet (bounded bookkeeping / reading).
 
 ## Knowledge base — binding rules
 
