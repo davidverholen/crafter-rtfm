@@ -2,8 +2,12 @@
 
 A standalone, pip-installable **benchmark environment**: a *read-the-manual-to-learn-the-dynamics*
 grounding benchmark built on the original [Crafter](https://github.com/danijar/crafter).
-Each episode, the agent **must read a text manual to learn that episode's dynamics**
-(recipes, referents, hidden rules) in a rich, pixel-based, Crafter-class world.
+
+**The goal in one sentence:** extend Crafter with **additional achievements that are hidden from
+pure exploration but unlockable only by reading a per-episode tutorial** — so the points earned
+from those tutorial-gated achievements directly, unfakeably measure whether the agent grounded
+the text. The hidden triggers are *randomized every episode* (so the agent must keep reading, not
+memorize), in a rich, pixel-based, Crafter-class world.
 
 This is **not** instruction-following (where text is a *goal*, e.g. CrafText). Here
 **text is the rules** — the manual carries information the agent cannot obtain by

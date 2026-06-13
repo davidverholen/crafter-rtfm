@@ -26,3 +26,14 @@ Prior art queued (verify-gap-first gate, before any env code): CrafText, RTFM,
 Messenger/EMMA, SILG, Language Dynamics Distillation. Key distinction recorded in the
 QUEUE: instruction-following (text = goal) vs reading-to-learn-dynamics (text = rules,
 OUR target). Env not yet implemented — this is SPEC/scaffold stage.
+
+## [2026-06-14] curation | goal sharpened (tutorial-gated hidden achievements) + license corrected
+
+The maintainer reiterated the core goal: extend Crafter with ADDITIONAL achievements that are
+hidden from pure exploration but unlockable ONLY by reading a per-episode tutorial -> tutorial
+points are a direct, unfakeable grounding signal. Added as the HEADLINE mechanism R0 in
+requirements.md (with the critical per-episode-randomization rule: triggers must vary each
+episode or the agent memorizes once and stops reading); led the Purpose, README, and CLAUDE
+mission with it. LICENSE corrected to a legally-clean dual-copyright MIT: retains Crafter (c)
+2021 Danijar Hafner (MIT requires it for derivatives) + adds (c) 2026 David Verholen for
+crafter-rtfm. Crafter verified MIT from the installed package.

@@ -25,10 +25,17 @@ world-model research project, which is one *consumer*; the env must be framework
 
 ## 1. Purpose
 
-A benchmark where an agent **must read a per-episode text manual to learn that episode's
-DYNAMICS** (recipes / referents / hidden rules), in a **rich, pixel-based, Crafter-class**
-world, with a **built-in harness that proves whether grounding is real** (not spurious).
-Distinct from instruction-following (text = a goal, e.g. CrafText): here text = *the rules*.
+**Goal (one sentence):** extend Crafter with **additional achievements that are hidden from
+pure exploration but unlockable only by reading a per-episode tutorial** — so the points an
+agent earns from those tutorial-gated achievements are a direct, unfakeable measure of whether
+it actually grounded the text.
+
+More generally: a benchmark where an agent **must read a per-episode text manual to learn that
+episode's DYNAMICS** (its hidden achievement triggers, recipes, referents, rules), in a
+**rich, pixel-based, Crafter-class** world, with a **built-in harness that proves whether
+grounding is real** (not spurious). Distinct from instruction-following (text = a goal, e.g.
+CrafText): here text = *the rules*, and reading is *mandatory* — the manual carries information
+exploration alone cannot obtain.
 
 ## 2. Core design principles
 
@@ -46,6 +53,20 @@ Distinct from instruction-following (text = a goal, e.g. CrafText): here text = 
   rendering, 17 actions, achievement/health systems. Pixel obs (64×64) by default.
 
 ### 3.2 Per-episode rule randomization (the mandatory-reading mechanisms — independently toggleable)
+
+- **R0 Tutorial-gated hidden achievements (the HEADLINE design)**: add *extra* achievements
+  on top of Crafter's 22 that are **exploration-proof** — their trigger is a non-obvious
+  action/condition no exploration would stumble on (e.g. "make an offering: drop wood on stone
+  at night, then sleep"). Each episode the trigger is **randomized** and described **only** in
+  that episode's manual; the agent earns the extra points **only by reading**. This is the
+  cleanest design because the **tutorial-achievement score IS a direct, unfakeable grounding
+  signal** — extra points are *definitionally* unreachable without reading. (R1–R3 below are
+  supporting/complementary variations; R0 is the spine.)
+  - **CRITICAL — randomize per episode, or it's not grounding.** If the hidden trigger is the
+    *same* every episode, the agent memorizes it once and never reads again → pure RL. The
+    trigger MUST vary per episode (RTFM principle) so the *only* way to keep scoring is to keep
+    reading *this* episode's manual. This is what turns "memorized a trick" into "grounds
+    text→action". The swapped-manual test (§3.5) confirms it: a wrong manual must *cost* points.
 - **R1 Randomized recipes**: scramble the crafting graph each episode (which inputs yield
   which tool/placeable; e.g. "table needs 2 stone, not wood"). The manual states the recipes.
   RL cannot assume defaults. *Easiest to make genuinely mandatory; build first.*

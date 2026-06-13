@@ -4,6 +4,11 @@ A standalone, pip-installable **benchmark environment**: a read-the-manual-to-le
 dynamics grounding benchmark built on the original Crafter. This is a benchmark-env **build
 project** — the deliverable is the env + its grounding-verification harness, built to spec.
 
+**Goal:** extend Crafter with additional achievements that are **hidden from pure exploration
+but unlockable only by reading a per-episode tutorial** (triggers randomized each episode so the
+agent must keep reading, not memorize) — so tutorial-gated points are a direct, unfakeable
+measure of grounding. Full design: the requirements doc below.
+
 **Source of truth: [`knowledge/design/requirements.md`](knowledge/design/requirements.md).**
 Read it before any design or implementation work. `knowledge/INDEX.md` navigates the rest.
 
