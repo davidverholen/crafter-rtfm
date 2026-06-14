@@ -221,3 +221,35 @@ INDEX updated (2 ADRs, roadmap). No code change this milestone — direction loc
 
 Next: build R1 — randomized recipes (per-episode scrambled crafting graph; manual states the
 recipes; memorization structurally impossible). Reuses staging + harness; no new deps.
+
+## [2026-06-14] curation | milestone: R1 randomized recipes — the canonical read-to-learn-dynamics gate PASSES
+
+Built R1 (requirements §3.2 R1, roadmap #1): per-episode scrambled crafting recipes stated only
+in the manual → memorization structurally impossible. A recipe = required input multiset (held
+resources, counts) + a randomized ordered craft-action procedure. The world-conditioned pattern
+generalized cleanly: inventory-count precondition + craft gesture, reusing detection/staging/
+harness. Env mechanism dispatch refactored into a `_CTX_MECHANISMS` registry (world + recipes
+share snapshot/detect/stage/shuffle; rituals stays the action-only special case).
+
+Code: `recipes.py` (new); `env.py` registry refactor; `harness.py` unified `_read_plan` parser
+(keeps only real action tokens, so recipe input resources don't pollute the procedure) +
+`make_recipe_env`/`recipe_grounding_report`; registered `CrafterRTFM-R1-v0`;
+`tests/test_r1_recipes.py` (8 tests incl. the gate + staging-required).
+
+GATE RESULT (0004, N=20, K=1, L=3, staged): oracle=1.00, reader(correct)=1.00,
+no-text=none=swapped=0.00 → reading-necessity = grounding = 1.00. PASS.
+
+Design finding (recorded): a staged INVENTORY precondition persists every step (unlike the
+world mechanism's faced tile, which a move breaks), so the no-text agent gets ~N_steps windows
+→ recipes need a longer procedure. L=2 measured no-text=0.05 (on the threshold); L=3 → 0.00
+(~5x margin). Review (verdict SHIP, no blockers/importants) stress-tested the floor across 4
+held-out seed slices + 12 guess seeds (all 0.00) and verified Crafter starts with 0 of every
+input resource (so the unstaged-oracle=0 test is structurally sound). Two doc/hygiene nits
+folded in (parse_manual filters procedure to craft actions matching the reader's invariant;
+corrected "9 craft actions" → 10, floor governed by the 17-action guess space).
+
+Knowledge: 0004 Result+Lesson filled; env-architecture, roadmap (R1 ✅), INDEX, CLAUDE updated.
+Full suite 36 tests green, ruff clean, publish OK.
+
+Next (per roadmap): quarantined learnable stub (crafter-rtfm[baselines], torch-isolated) — where
+the swapped/grounding metric finally bites on a learner — then PAUSE for the consumer.

@@ -17,7 +17,9 @@ from crafter_rtfm.harness import (
     evaluate,
     grounding_report,
     make_env,
+    make_recipe_env,
     make_world_env,
+    recipe_grounding_report,
     run_episode,
     world_grounding_report,
 )
@@ -27,6 +29,7 @@ from crafter_rtfm.manual import (
     Manual,
     ManualSource,
 )
+from crafter_rtfm.recipes import RecipeManualSource
 from crafter_rtfm.rituals import RitualManualSource
 from crafter_rtfm.world_rituals import WorldRitualManualSource
 
@@ -43,12 +46,15 @@ __all__ = [
     "ManualSource",
     "NoTextPolicy",
     "OraclePolicy",
+    "RecipeManualSource",
     "RitualManualSource",
     "WorldRitualManualSource",
     "evaluate",
     "grounding_report",
     "make_env",
+    "make_recipe_env",
     "make_world_env",
+    "recipe_grounding_report",
     "run_episode",
     "world_grounding_report",
 ]
@@ -72,4 +78,9 @@ _register(
 _register(
     "CrafterRTFM-R0World-v0",
     kwargs={"manual_source": WorldRitualManualSource(), "manual_mode": "correct"},
+)
+# R1 randomized recipes (unstaged real task — the agent must gather the scrambled inputs).
+_register(
+    "CrafterRTFM-R1-v0",
+    kwargs={"manual_source": RecipeManualSource(), "manual_mode": "correct"},
 )

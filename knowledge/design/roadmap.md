@@ -29,10 +29,10 @@ manuals.
 
 ## Priority order
 
-1. **R1 — randomized recipes (next; highest value, fully in scope).** The canonical P1
-   mechanism: per-episode scrambled crafting graph → memorization is *structurally* impossible,
-   not merely discouraged. Upgrades the headline from "two hand-built tricks (R0)" to "the
-   dynamics themselves are what you must read." Reuses the proven staging + harness; no new deps.
+1. **R1 — randomized recipes. ✅ DONE (2026-06-14, gate PASSES — [[0004-r1-randomized-recipes-staged-gate]]).**
+   The canonical P1 mechanism: per-episode scrambled crafting graph → memorization is
+   *structurally* impossible. Upgraded the headline from "two hand-built tricks (R0)" to "the
+   dynamics themselves are what you must read." Reused the staging + harness; no new deps.
 2. **A minimal learned baseline — quarantined** as an optional extra (`crafter-rtfm[baselines]`,
    torch isolated, never in core or core CI; [[0002-baselines-are-an-optional-torch-isolated-extra]]).
    Needed for credibility (a benchmark with no learner shown reads as "maybe impossible"); the

@@ -16,16 +16,35 @@ This module imports only numpy + the env; it stays free of deep-learning deps (A
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import Any, Protocol
 
 import numpy as np
 
-from crafter_rtfm import rituals, world_rituals
+from crafter_rtfm import recipes, rituals, world_rituals
 from crafter_rtfm.env import CrafterRTFMEnv, ManualMode
 
 _ACTION_INDEX = {name: i for i, name in enumerate(rituals.ACTIONS)}
+_ACTION_SET = set(rituals.ACTIONS)
+_NAME_SET = set(rituals.RITUAL_NAMES)
 _NOOP = _ACTION_INDEX["noop"]
+_BACKTICK_RE = re.compile(r"`([a-z_]+)`")
+
+
+def _read_plan(text: str) -> dict[str, list[str]]:
+    """Parse a manual of ANY mechanism into name->action-sequence (the reader's eyes).
+
+    Keeps only backticked tokens that are real action names, so recipe input resources
+    (also backticked) are excluded and only the craft/gesture procedure remains.
+    """
+    plan: dict[str, list[str]] = {}
+    for line in text.splitlines():
+        names = [w for w in re.findall(r"[a-z_]+", line.lower()) if w in _NAME_SET]
+        gesture = [t for t in _BACKTICK_RE.findall(line) if t in _ACTION_SET]
+        if names and gesture:
+            plan[names[0]] = gesture
+    return plan
 
 
 def _gestures(facts: dict[str, Any]) -> dict[str, list[str]]:
@@ -89,7 +108,7 @@ class ManualReaderPolicy(_PlanPolicy):
 
     def reset(self, obs: dict[str, Any], info: dict[str, Any]) -> None:
         del info
-        self._set_plan(_plan_indices(rituals.parse_manual(obs.get("manual", ""))))
+        self._set_plan(_plan_indices(_read_plan(obs.get("manual", ""))))
 
 
 class NoTextPolicy:
@@ -216,6 +235,40 @@ def make_world_env(
         manual_mode=mode,
         stage_context=stage,
         **kw,
+    )
+
+
+def make_recipe_env(
+    mode: ManualMode | str, *, n_recipes: int = 1, length: int = 3, stage: bool = True, **kw: Any
+) -> CrafterRTFMEnv:
+    """Build an R1 randomized-recipe env; ``stage`` hands the recipe's inputs for the gate."""
+    return CrafterRTFMEnv(
+        manual_source=recipes.RecipeManualSource(n_recipes=n_recipes, length=length),
+        manual_mode=mode,
+        stage_context=stage,
+        **kw,
+    )
+
+
+def recipe_grounding_report(
+    seeds: list[int],
+    *,
+    n_recipes: int = 1,
+    length: int = 3,
+    max_steps: int = 48,
+    area: tuple[int, int] = (16, 16),
+) -> GroundingReport:
+    """The env-STAGED R1 randomized-recipe ablation (experiment 0004)."""
+    kw = {"n_recipes": n_recipes, "length": length, "stage": True, "area": area}
+    correct = make_recipe_env(ManualMode.CORRECT, **kw)
+    none = make_recipe_env(ManualMode.NONE, **kw)
+    swapped = make_recipe_env(ManualMode.SWAPPED, **kw)
+    return GroundingReport(
+        oracle_correct=evaluate(correct, OraclePolicy, seeds, max_steps),
+        reader_correct=evaluate(correct, ManualReaderPolicy, seeds, max_steps),
+        reader_none=evaluate(none, ManualReaderPolicy, seeds, max_steps),
+        reader_swapped=evaluate(swapped, ManualReaderPolicy, seeds, max_steps),
+        notext=evaluate(correct, lambda: NoTextPolicy(), seeds, max_steps),
     )
 
 

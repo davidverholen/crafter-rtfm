@@ -27,6 +27,11 @@ mandatory-reading mechanisms (R1+) and the harness build on. Implemented at P0
   gesture's first action; `snapshot`/`satisfies`/`stage` read & arrange Crafter state.
   Validation gate uses env-**staging** (confound-free A/B, no scripted player); the no-text
   floor rests on gesture entropy (not window-limiting).
+- `recipes.py` — **R1 randomized recipes** (canonical read-to-learn-dynamics): a scrambled
+  recipe = required input multiset (held resources, counts) + a randomized craft-action
+  procedure; same precondition/staging/harness shape as world (inventory-count snapshot).
+  Mechanisms `world_rituals`/`recipes` share the env's `_CTX_MECHANISMS` registry (snapshot /
+  detect / stage / shuffle dispatch); `rituals` is the action-only special case.
 - `env.py` — `CrafterRTFMEnv(gymnasium.Env)` wraps `crafter.Env`; `ManualMode` enum is the
   full harness (`CORRECT`/`NONE`/`SWAPPED`/`SHUFFLED`); hosts ritual detection + tutorial
   scoring in `info`.
@@ -73,11 +78,16 @@ admits the empty `NONE`-mode string. Passes gymnasium `check_env`.
   passing validation gate ([[0002-p1-r0-mandatory-reading-gate]]).
 - **R0 world-conditioned (rich-world) + the staged gate**: triggers tied to Crafter world
   state, env-staging for a confound-free gate ([[0003-r0-world-conditioned-staged-gate]]).
+- **R1 randomized recipes + the staged gate**: the canonical read-to-learn-dynamics mechanism
+  (scrambled crafting recipes) ([[0004-r1-randomized-recipes-staged-gate]]).
 
 ## Planned extension points (not yet built)
 
-- **Rich-world solvability of the UNSTAGED world task**: the agent reaching the condition
-  itself — belongs to learned baselines (P4), not a scripted navigator.
+- **Quarantined learnable stub** (`crafter-rtfm[baselines]`, torch-isolated) — where the
+  swapped/grounding metric finally bites on a learner ([[0002-baselines-are-an-optional-torch-isolated-extra]]).
+- **Rich-world solvability of the UNSTAGED world/recipe tasks**: the agent reaching the
+  condition / gathering the scrambled inputs itself — belongs to learned baselines, not a
+  scripted navigator ([[0003-grounding-metric-and-unstaged-task-are-first-class]]).
 - **Mechanisms (R1 recipes / R2 referents / R3 dynamics)**: new `ManualSource`s + matching
   env-rule overrides that the manual faithfully describes. Open question: overrides as a
   wrapper vs. patched Crafter objects — keep the core framework-agnostic regardless.

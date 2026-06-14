@@ -23,7 +23,7 @@ import gymnasium as gym
 import numpy as np
 from gymnasium import spaces
 
-from crafter_rtfm import rituals, world_rituals
+from crafter_rtfm import recipes, rituals, world_rituals
 from crafter_rtfm.manual import MANUAL_CHARSET, DummyManualSource, Manual, ManualSource
 
 # Salts that derive the swapped/shuffled rngs from (seed, episode) — distinct from the world
@@ -31,9 +31,14 @@ from crafter_rtfm.manual import MANUAL_CHARSET, DummyManualSource, Manual, Manua
 _SWAP_SALT = 104729
 _SHUFFLE_SALT = 7919
 
+# Mechanisms whose triggers are conditioned on a per-step world/inventory snapshot (they all
+# expose snapshot / satisfies / newly_completed / shuffle_rituals / stage_episode). The
+# action-only "r0_rituals" mechanism is handled as a special case (no context).
+_CTX_MECHANISMS = {world_rituals.MECHANISM: world_rituals, recipes.MECHANISM: recipes}
+
 
 def _gesture_len(spec: Any) -> int:
-    """Length of a ritual's trigger, for either facts schema (action list or world spec)."""
+    """Length of a trigger, for either facts schema (action list or {..., gesture} spec)."""
     return len(spec) if isinstance(spec, list) else len(spec["gesture"])
 
 
@@ -51,9 +56,8 @@ def _detect(
     mech = facts.get("mechanism")
     if mech == "r0_rituals":
         return rituals.newly_completed(facts, [a for a, _ in history], earned)
-    if mech == world_rituals.MECHANISM:
-        return world_rituals.newly_completed(facts, list(history), earned)
-    return set()
+    mod = _CTX_MECHANISMS.get(mech)
+    return mod.newly_completed(facts, list(history), earned) if mod else set()
 
 
 class ManualMode(enum.Enum):
@@ -153,20 +157,19 @@ class CrafterRTFMEnv(gym.Env):
         self._display_text = self._render_display(base, episode)
 
         if self._stage_context:
-            world_rituals.stage_episode(self._crafter, self._true_manual.facts)
+            mod = _CTX_MECHANISMS.get(self._true_manual.facts.get("mechanism"))
+            if mod:
+                mod.stage_episode(self._crafter, self._true_manual.facts)
         self._history = deque(maxlen=_max_trigger_len(self._true_manual.facts))
         self._earned = set()
         return self._obs(image), self._info({}, newly=set())
 
     def step(self, action: int) -> tuple[dict[str, Any], float, bool, bool, dict[str, Any]]:
         facts = self._true_manual.facts
-        # Snapshot the world context BEFORE applying the action (the precondition for a
-        # gesture starting now) — only for world-conditioned mechanisms.
-        pre_ctx = (
-            world_rituals.snapshot(self._crafter)
-            if facts.get("mechanism") == world_rituals.MECHANISM
-            else None
-        )
+        # Snapshot the world/inventory context BEFORE applying the action (the precondition for
+        # a trigger starting now) — only for context-conditioned mechanisms.
+        mod = _CTX_MECHANISMS.get(facts.get("mechanism"))
+        pre_ctx = mod.snapshot(self._crafter) if mod else None
         image, reward, done, info = self._crafter.step(int(action))
         # Detect tutorial achievements against the TRUE rules (independent of displayed mode).
         self._history.append((self.action_names[int(action)], pre_ctx))
@@ -200,12 +203,8 @@ class CrafterRTFMEnv(gym.Env):
         # mechanism's own shuffler (a no-op when there are <2 rituals to derange).
         rng = np.random.default_rng([base, episode, _SHUFFLE_SALT])
         facts = self._true_manual.facts
-        shuffler = (
-            world_rituals.shuffle_rituals
-            if facts.get("mechanism") == world_rituals.MECHANISM
-            else rituals.shuffle_rituals
-        )
-        return self._manual_source.render_facts(shuffler(facts, rng), rng)
+        mod = _CTX_MECHANISMS.get(facts.get("mechanism"), rituals)
+        return self._manual_source.render_facts(mod.shuffle_rituals(facts, rng), rng)
 
     def _obs(self, image: np.ndarray) -> dict[str, Any]:
         return {"image": np.asarray(image, dtype=np.uint8), "manual": self._display_text}

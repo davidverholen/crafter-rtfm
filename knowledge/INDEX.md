@@ -54,6 +54,9 @@ verdict + what-to-steal.
 - [0003-r0-world-conditioned-staged-gate](experiments/0003-r0-world-conditioned-staged-gate.md)
   — rich-world enrichment: world-conditioned triggers + env-staged confound-free gate →
   same perfect separation; floor rests on gesture entropy → **gate PASSES** (pre-registered; CI-wired)
+- [0004-r1-randomized-recipes-staged-gate](experiments/0004-r1-randomized-recipes-staged-gate.md)
+  — R1, the canonical read-to-learn-dynamics mechanism (scrambled recipes); staged gate, L=3
+  for a robust floor → **gate PASSES** (pre-registered; CI-wired)
 
 ## Wanted pages (linked but not yet written)
 
