@@ -16,12 +16,20 @@ mandatory-reading mechanisms (R1+) and the harness build on. Implemented at P0
 ## Module map
 
 - `manual.py` — `Manual(text, facts)` dataclass + the `ManualSource` protocol
-  (`generate(rng) -> Manual`). `DummyManualSource` is the P0 placeholder. R1 (recipes),
-  R2 (referents), R3 (dynamics) become new `ManualSource` implementations behind the same
-  protocol. `MANUAL_CHARSET` = printable ASCII for the gym `Text` space.
+  (`generate(rng) -> Manual`, `render_facts(facts, rng) -> str`). `DummyManualSource` is the
+  P0 placeholder. R2 (referents), R3 (dynamics) become new `ManualSource` impls behind the
+  same protocol. `MANUAL_CHARSET` = printable ASCII for the gym `Text` space.
+- `rituals.py` — **R0** tutorial-gated hidden achievements: `RitualManualSource` (fixed
+  names, per-episode randomized action-sequence triggers), `newly_completed` (suffix
+  detection), `parse_manual` (text→triggers, the reader's eyes), `shuffle_rituals`.
 - `env.py` — `CrafterRTFMEnv(gymnasium.Env)` wraps `crafter.Env`; `ManualMode` enum is the
-  P0 slice of the harness (`CORRECT`, `NONE`).
-- `__init__.py` — public API + gymnasium registration (`CrafterRTFM-P0-v0`).
+  full harness (`CORRECT`/`NONE`/`SWAPPED`/`SHUFFLED`); hosts ritual detection + tutorial
+  scoring in `info`.
+- `harness.py` — the first-class grounding API: `grounding_report`/`evaluate`/`run_episode`
+  + scripted baselines `OraclePolicy`, `ManualReaderPolicy`, `NoTextPolicy`; metrics
+  reading-necessity & grounding. Torch-free (ADR 0001).
+- `__init__.py` — public API + gymnasium registration (`CrafterRTFM-P0-v0`,
+  `CrafterRTFM-R0-v0`).
 
 ## Invariant 1 — the leakage boundary (the cardinal one)
 
@@ -29,9 +37,9 @@ The structured ground-truth (`Manual.facts`) travels **only in `info`**, never i
 observation. The observation carries `image` + the rendered manual **`text`** (or `""` in
 `NONE` mode). So the only channel that can reveal this episode's rules to a policy is the
 rendered text — exactly the channel the harness ablates. The oracle baseline reads
-`info["manual_facts"]` directly; a no-text/`NONE` agent gets neither text nor facts. When
-`facts` becomes non-empty at R1, the leakage surface is the **text rendering**, not the
-plumbing — see [[read-to-learn-dynamics]]. (`test_manual_facts_in_info_not_obs` guards this.)
+`info["manual_facts"]` directly; a no-text/`NONE` agent gets neither text nor facts. With R0 rituals the `facts` are
+non-empty and the leakage surface is the **text rendering**, not the plumbing — see
+[[read-to-learn-dynamics]]. (`test_facts_not_in_observation` guards this.)
 
 ## Invariant 2 — single entropy source → reproducible (world, rules, manual)
 
@@ -52,16 +60,24 @@ Old-gym 4-tuple → 5-tuple: Crafter sets `info["discount"] = 1 - float(dead)`, 
 `Dict{image: Box(H,W,3 uint8), manual: Text(min_length=0, charset=printable)}` — `min_length=0`
 admits the empty `NONE`-mode string. Passes gymnasium `check_env`.
 
+## Built so far
+
+- **P0**: gym `Dict{image, manual}` wrapper + dummy manual.
+- **R0 + harness (the P1 gate)**: ritual achievements, all four `ManualMode`s, the
+  first-class harness API, scripted oracle/reader/no-text baselines, and the passing
+  validation gate ([[0002-p1-r0-mandatory-reading-gate]]).
+
 ## Planned extension points (not yet built)
 
-- **Harness (P1, §3.5)**: `ManualMode` grows `SWAPPED` (a valid-format manual from a
-  *different* episode) and `SHUFFLED` (this episode's facts permuted). Both need real
-  per-episode `facts`, so they arrive with R1. The harness becomes a first-class API
-  computing reading-necessity = score(correct)−score(none) and grounding =
-  score(correct)−score(swapped).
-- **Mechanisms (P1–P3)**: R1/R2/R3 `ManualSource`s + the matching env-rule overrides
-  (randomized recipes / referents / dynamics) that the manual faithfully describes.
-- **Baselines (P4)**: no-text RL, EMMA, LDD, oracle (reads `info["manual_facts"]`).
+- **R0 enrichment (next)**: world-conditioned triggers (drop wood on stone at night, then
+  sleep) so the rich world is exercised — reuses the harness/metrics/baselines unchanged.
+  Requires the trigger detector to read Crafter world/inventory state, not just the action
+  stream.
+- **Mechanisms (R1 recipes / R2 referents / R3 dynamics)**: new `ManualSource`s + matching
+  env-rule overrides that the manual faithfully describes. Open question: overrides as a
+  wrapper vs. patched Crafter objects — keep the core framework-agnostic regardless.
+- **Learned baselines (P4)**: EMMA, LDD — must clear this same harness; an LDD agent's score
+  should collapse under swapped (free check that its grounding is real).
 
 ## Open questions
 

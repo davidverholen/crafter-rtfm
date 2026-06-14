@@ -47,6 +47,15 @@ class ManualSource(Protocol):
 
     def generate(self, rng: np.random.Generator) -> Manual: ...
 
+    def render_facts(self, facts: dict[str, Any], rng: np.random.Generator) -> str:
+        """Render an arbitrary ``facts`` dict to manual text.
+
+        The harness uses this for the ``shuffled`` mode (render this episode's rules with a
+        wrong mapping). Must be consistent with :meth:`generate`'s rendering so a shuffled
+        manual is format-identical to a real one.
+        """
+        ...
+
 
 class DummyManualSource:
     """P0 placeholder: a constant manual with no randomized rules.
@@ -64,3 +73,7 @@ class DummyManualSource:
     def generate(self, rng: np.random.Generator) -> Manual:
         del rng  # deterministic constant at P0; rng is part of the protocol for R1+.
         return Manual(text=self.TEXT, facts={})
+
+    def render_facts(self, facts: dict[str, Any], rng: np.random.Generator) -> str:
+        del facts, rng  # no structured rules at P0; the constant text is the only manual.
+        return self.TEXT

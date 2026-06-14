@@ -1,17 +1,21 @@
 """Gymnasium wrapper turning Crafter into a read-to-learn-dynamics env.
 
 Observation = ``Dict{image, manual}`` (requirements §3.4): the pixel frame plus this
-episode's text manual. P0 wraps vanilla Crafter with a dummy manual and converts the
-old-gym 4-tuple into the gymnasium 5-tuple (recovering terminated vs truncated from
-Crafter's ``discount``). The mandatory-reading mechanisms (R1 recipes, R2 referents, ...)
-and the full correct/none/swapped/shuffled harness layer on top in later phases.
+episode's text manual. Old-gym 4-tuple -> gymnasium 5-tuple (recovering terminated vs
+truncated from Crafter's ``discount``). The env hosts the **R0 tutorial-gated achievements**
+(rituals.py) and the **verification harness** (the ``ManualMode`` the manual text is shown
+in): correct / none / swapped / shuffled (§3.5).
 
-Design: knowledge/design/requirements.md; knowledge/concepts/read-to-learn-dynamics.md.
+The episode's TRUE rules always drive scoring; ``ManualMode`` only changes which text the
+agent reads — so a wrong (swapped/shuffled) manual earns nothing, the signal that makes
+reading mandatory. Design: knowledge/design/env-architecture.md;
+knowledge/concepts/read-to-learn-dynamics.md.
 """
 
 from __future__ import annotations
 
 import enum
+from collections import deque
 from typing import Any
 
 import crafter
@@ -19,25 +23,34 @@ import gymnasium as gym
 import numpy as np
 from gymnasium import spaces
 
+from crafter_rtfm import rituals
 from crafter_rtfm.manual import MANUAL_CHARSET, DummyManualSource, Manual, ManualSource
+
+# Salts that derive the swapped/shuffled rngs from (seed, episode) — distinct from the world
+# and true-manual rngs, deterministic, and reproducible across processes.
+_SWAP_SALT = 104729
+_SHUFFLE_SALT = 7919
 
 
 class ManualMode(enum.Enum):
-    """Which manual text the agent receives — the P0 slice of the harness (§3.5).
+    """Which manual text the agent receives — the verification harness (§3.5).
 
-    ``CORRECT`` = this episode's true manual; ``NONE`` = empty text (the
-    reading-necessity control). ``SWAPPED``/``SHUFFLED`` arrive with R1, when there are
-    real per-episode facts to permute.
+    ``CORRECT`` = this episode's true manual; ``NONE`` = empty text (reading-necessity
+    control); ``SWAPPED`` = a valid-format manual from a *different* episode (same achievement
+    names, wrong triggers); ``SHUFFLED`` = this episode's triggers under a wrong name mapping.
+    Scoring always uses the TRUE rules — the mode only changes the displayed text.
     """
 
     CORRECT = "correct"
     NONE = "none"
+    SWAPPED = "swapped"
+    SHUFFLED = "shuffled"
 
 
 class CrafterRTFMEnv(gym.Env):
-    """Crafter as a gymnasium ``Dict{image, manual}`` environment.
+    """Crafter as a gymnasium ``Dict{image, manual}`` env with R0 rituals + the harness.
 
-    Deterministic: ``reset(seed=s)`` reproduces both the world and the manual.
+    Deterministic: ``reset(seed=s)`` reproduces the world, the rules, and every manual mode.
     """
 
     metadata = {"render_modes": ["rgb_array"], "render_fps": 30}
@@ -57,19 +70,23 @@ class CrafterRTFMEnv(gym.Env):
     ) -> None:
         super().__init__()
         if size[0] != size[1]:
-            # Crafter renders square frames; keep P0 square to avoid axis confusion.
+            # Crafter renders square frames; keep this square to avoid axis confusion.
             raise ValueError(f"size must be square for now, got {size}")
-        # seed=None lets Crafter draw a random base seed per construction, so two envs
-        # whose episodes are never explicitly seeded still sample independent worlds
-        # (a fixed base would replay one frozen world/manual tape across processes and
-        # bias any unseeded eval). reset(seed=s) below pins it for reproducibility.
+        # seed=None lets Crafter draw a random base seed per construction, so two envs whose
+        # episodes are never explicitly seeded still sample independent worlds (a fixed base
+        # would replay one frozen tape across processes and bias unseeded evals).
+        # reset(seed=s) below pins it for reproducibility.
         self._crafter = crafter.Env(
             area=area, view=view, size=size, reward=reward, length=length, seed=None
         )
         self._manual_source: ManualSource = manual_source or DummyManualSource()
         self._manual_mode = ManualMode(manual_mode)
         self._size = (int(size[0]), int(size[1]))
-        self._manual: Manual | None = None
+
+        self._true_manual: Manual | None = None
+        self._display_text: str = ""
+        self._history: deque[str] = deque()
+        self._earned: set[str] = set()
         self.render_mode = render_mode
 
         self.action_space = spaces.Discrete(self._crafter.action_space.n)
@@ -97,37 +114,67 @@ class CrafterRTFMEnv(gym.Env):
             self._crafter._seed = int(seed)
             self._crafter._episode = 0
         image = self._crafter.reset()
-        # Single entropy source: the manual rng is derived from Crafter's own
-        # (base seed, episode) so the manual reproduces in lockstep with the world on
-        # seeded resets and varies with it on unseeded ones. R1+ manual sources draw from
-        # THIS rng — not self.np_random — to stay synchronized with the world.
-        # default_rng over an int sequence is reproducible across processes (unlike builtin
-        # hash of non-int objects).
-        manual_rng = np.random.default_rng([self._crafter._seed, self._crafter._episode])
-        self._manual = self._manual_source.generate(manual_rng)
-        return self._obs(image), self._info({})
+
+        base, episode = self._crafter._seed, self._crafter._episode
+        # Single entropy source: the true manual rng comes from Crafter's own (seed, episode)
+        # so rules reproduce in lockstep with the world. R1+ sources draw from THIS rng, not
+        # self.np_random. default_rng over an int sequence is reproducible across processes.
+        self._true_manual = self._manual_source.generate(np.random.default_rng([base, episode]))
+        self._display_text = self._render_display(base, episode)
+
+        seqs = self._true_manual.facts.get("rituals", {}).values()
+        self._history = deque(maxlen=max((len(s) for s in seqs), default=1))
+        self._earned = set()
+        return self._obs(image), self._info({}, newly=set())
 
     def step(self, action: int) -> tuple[dict[str, Any], float, bool, bool, dict[str, Any]]:
         image, reward, done, info = self._crafter.step(int(action))
+        # Detect tutorial achievements against the TRUE rules (independent of displayed mode).
+        self._history.append(self.action_names[int(action)])
+        newly = rituals.newly_completed(self._true_manual.facts, self._history, self._earned)
+        if newly:
+            self._earned |= newly
+            reward += self._true_manual.facts.get("tutorial_bonus", 0.0) * len(newly)
         # Crafter sets discount = 1 - float(dead); recover terminated (death) vs truncated
         # (episode length reached) from it.
         dead = float(info.get("discount", 1.0)) == 0.0
         terminated = bool(dead)
         truncated = bool(done and not dead)
-        return self._obs(image), float(reward), terminated, truncated, self._info(info)
+        return self._obs(image), float(reward), terminated, truncated, self._info(info, newly)
 
     def render(self) -> np.ndarray:
         return self._crafter.render()
 
-    def _obs(self, image: np.ndarray) -> dict[str, Any]:
-        assert self._manual is not None
-        text = "" if self._manual_mode is ManualMode.NONE else self._manual.text
-        return {"image": np.asarray(image, dtype=np.uint8), "manual": text}
+    def _render_display(self, base: int, episode: int) -> str:
+        """The manual text shown to the agent this episode, per the harness mode."""
+        mode = self._manual_mode
+        assert self._true_manual is not None
+        if mode is ManualMode.NONE:
+            return ""
+        if mode is ManualMode.CORRECT:
+            return self._true_manual.text
+        if mode is ManualMode.SWAPPED:
+            # A different episode's manual: same format, wrong triggers for this episode.
+            other = self._manual_source.generate(np.random.default_rng([base, episode, _SWAP_SALT]))
+            return other.text
+        # SHUFFLED: this episode's triggers under a wrong name mapping.
+        rng = np.random.default_rng([base, episode, _SHUFFLE_SALT])
+        wrong = rituals.shuffle_rituals(self._true_manual.facts, rng)
+        return self._manual_source.render_facts(wrong, rng)
 
-    def _info(self, info: dict[str, Any]) -> dict[str, Any]:
+    def _obs(self, image: np.ndarray) -> dict[str, Any]:
+        return {"image": np.asarray(image, dtype=np.uint8), "manual": self._display_text}
+
+    def _info(self, info: dict[str, Any], newly: set[str]) -> dict[str, Any]:
         out = dict(info)
-        # Structured ground truth travels in info for the oracle baseline + harness; it is
-        # NOT in the observation, so a no-text/none agent cannot read the rules from it.
-        out["manual_facts"] = dict(self._manual.facts) if self._manual else {}
+        assert self._true_manual is not None
+        # Structured ground truth travels in info (for the oracle baseline + harness); it is
+        # NOT in the observation, so a none/no-text agent cannot read the rules from it.
+        out["manual_facts"] = dict(self._true_manual.facts)
         out["manual_mode"] = self._manual_mode.value
+        # The tutorial-achievement score: the unfakeable grounding signal (§3.2 R0).
+        out["tutorial_achievements"] = sorted(self._earned)
+        out["tutorial_score"] = len(self._earned)
+        out["tutorial_possible"] = len(self._true_manual.facts.get("rituals", {}))
+        out["tutorial_newly"] = sorted(newly)
         return out

@@ -45,6 +45,9 @@ verdict + what-to-steal.
 - [0001-verify-gap](experiments/0001-verify-gap.md) — verify-gap-first gate: no existing env
   fills rich-world + read-to-learn-dynamics + framework-agnostic → **gate PASSES, build
   proceeds** (draft, awaiting human review)
+- [0002-p1-r0-mandatory-reading-gate](experiments/0002-p1-r0-mandatory-reading-gate.md) — the
+  critical P1 gate: R0 ritual achievements → no-text/none/swapped score 0.00, oracle/reader
+  score 1.00, reading-necessity = grounding = 1.00 → **gate PASSES** (pre-registered; CI-wired)
 
 ## Wanted pages (linked but not yet written)
 

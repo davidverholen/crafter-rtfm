@@ -1,0 +1,199 @@
+"""Verification harness (requirements §3.5) — the first-class grounding-measurement API.
+
+Runs a policy over eval seeds and reports the two metrics that separate real grounding from
+"text presence correlates with success":
+
+- **reading-necessity** = score(correct) - score(none): is reading needed at all?
+- **grounding**        = score(correct) - score(swapped): does behaviour follow the manual's
+  *content* (not just benefit from text being present)? — the killer test.
+
+Ships three scripted baseline policies. They are deliberately NOT learned: a scripted policy
+*bounds best-case* behaviour, so "no-text earns ~0" bounds every no-text learner — a stronger
+argument than a single RL run. Learned baselines (EMMA, LDD) come in P4.
+
+This module imports only numpy + the env; it stays free of deep-learning deps (ADR 0001).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Protocol
+
+import numpy as np
+
+from crafter_rtfm import rituals
+from crafter_rtfm.env import CrafterRTFMEnv, ManualMode
+
+_ACTION_INDEX = {name: i for i, name in enumerate(rituals.ACTIONS)}
+_NOOP = _ACTION_INDEX["noop"]
+
+
+def _plan_indices(ritual_map: dict[str, list[str]]) -> list[int]:
+    """Flatten a name->sequence map into the action indices that perform every ritual."""
+    plan: list[int] = []
+    for seq in ritual_map.values():
+        plan.extend(_ACTION_INDEX[a] for a in seq if a in _ACTION_INDEX)
+    return plan
+
+
+class Policy(Protocol):
+    """A baseline policy: ``reset`` at episode start, then ``act`` each step."""
+
+    def reset(self, obs: dict[str, Any], info: dict[str, Any]) -> None: ...
+
+    def act(self, obs: dict[str, Any], info: dict[str, Any]) -> int: ...
+
+
+class _PlanPolicy:
+    """Executes a fixed plan of action indices, then idles on noop."""
+
+    def __init__(self) -> None:
+        self._plan: list[int] = []
+        self._i = 0
+
+    def _set_plan(self, plan: list[int]) -> None:
+        self._plan, self._i = plan, 0
+
+    def act(self, obs: dict[str, Any], info: dict[str, Any]) -> int:
+        del obs, info
+        if self._i < len(self._plan):
+            action = self._plan[self._i]
+            self._i += 1
+            return action
+        return _NOOP
+
+
+class OraclePolicy(_PlanPolicy):
+    """Upper bound: reads the structured rules directly from ``info`` and performs them."""
+
+    def reset(self, obs: dict[str, Any], info: dict[str, Any]) -> None:
+        del obs
+        self._set_plan(_plan_indices(info.get("manual_facts", {}).get("rituals", {})))
+
+
+class ManualReaderPolicy(_PlanPolicy):
+    """The manual-conditioned agent: parses the DISPLAYED manual text and performs it.
+
+    Reads only ``obs["manual"]`` — so it solves under a correct manual, does nothing under
+    none, and is actively misled under swapped/shuffled (earning ~0). Its score-by-mode is
+    exactly the reading-necessity / grounding signal.
+    """
+
+    def reset(self, obs: dict[str, Any], info: dict[str, Any]) -> None:
+        del info
+        self._set_plan(_plan_indices(rituals.parse_manual(obs.get("manual", ""))))
+
+
+class NoTextPolicy:
+    """Lower bound: no access to the manual; commits to a fixed guessed trajectory.
+
+    With per-episode randomized triggers held out from this fixed guess, it earns ~0 — and
+    by the information argument no no-text learner can do better (the trigger is not in the
+    observation). Deterministic given ``seed`` so the floor is reproducible.
+    """
+
+    def __init__(self, *, seed: int = 0, horizon: int = 64) -> None:
+        rng = np.random.default_rng(seed)
+        self._guess = [int(i) for i in rng.integers(len(rituals.ACTIONS), size=horizon)]
+        self._i = 0
+
+    def reset(self, obs: dict[str, Any], info: dict[str, Any]) -> None:
+        del obs, info
+        self._i = 0
+
+    def act(self, obs: dict[str, Any], info: dict[str, Any]) -> int:
+        del obs, info
+        action = self._guess[self._i % len(self._guess)]
+        self._i += 1
+        return action
+
+
+def make_env(
+    mode: ManualMode | str, *, n_rituals: int = 3, length: int = 4, **kw: Any
+) -> CrafterRTFMEnv:
+    """Build an R0 env in a given harness mode (one env, reset per seed across eval)."""
+    return CrafterRTFMEnv(
+        manual_source=rituals.RitualManualSource(n_rituals=n_rituals, length=length),
+        manual_mode=mode,
+        **kw,
+    )
+
+
+def run_episode(env: CrafterRTFMEnv, policy: Policy, seed: int, max_steps: int = 48) -> float:
+    """Fraction of this episode's tutorial achievements the policy earns."""
+    obs, info = env.reset(seed=seed)
+    policy.reset(obs, info)
+    possible = info["tutorial_possible"]
+    if possible == 0:
+        return 0.0
+    for _ in range(max_steps):
+        obs, _reward, terminated, truncated, info = env.step(policy.act(obs, info))
+        if info["tutorial_score"] >= possible or terminated or truncated:
+            break
+    return info["tutorial_score"] / possible
+
+
+def evaluate(
+    env: CrafterRTFMEnv,
+    policy_factory: Any,
+    seeds: list[int],
+    max_steps: int = 48,
+) -> float:
+    """Mean score of freshly-built policies over ``seeds`` (one env reused, reset per seed)."""
+    return float(np.mean([run_episode(env, policy_factory(), s, max_steps) for s in seeds]))
+
+
+@dataclass
+class GroundingReport:
+    """Scores per (policy, mode) plus the two grounding metrics (§3.5)."""
+
+    oracle_correct: float
+    reader_correct: float
+    reader_none: float
+    reader_swapped: float
+    notext: float
+
+    @property
+    def reading_necessity(self) -> float:
+        return self.reader_correct - self.reader_none
+
+    @property
+    def grounding(self) -> float:
+        return self.reader_correct - self.reader_swapped
+
+    def summary(self) -> str:
+        return (
+            f"oracle(correct)={self.oracle_correct:.2f}  "
+            f"reader(correct)={self.reader_correct:.2f}  "
+            f"reader(none)={self.reader_none:.2f}  "
+            f"reader(swapped)={self.reader_swapped:.2f}  "
+            f"no-text={self.notext:.2f}  ||  "
+            f"reading-necessity={self.reading_necessity:.2f}  "
+            f"grounding={self.grounding:.2f}"
+        )
+
+
+def grounding_report(
+    seeds: list[int],
+    *,
+    n_rituals: int = 3,
+    length: int = 4,
+    max_steps: int = 48,
+    area: tuple[int, int] = (16, 16),
+) -> GroundingReport:
+    """Run the full R0 ablation and return the grounding report (the gate's measurement).
+
+    Defaults to a small world: the R0 ritual mechanism is independent of world size, so a
+    small ``area`` makes the gate cheap (fast worldgen) without weakening it — it tests the
+    reading property, not world richness.
+    """
+    correct = make_env(ManualMode.CORRECT, n_rituals=n_rituals, length=length, area=area)
+    none = make_env(ManualMode.NONE, n_rituals=n_rituals, length=length, area=area)
+    swapped = make_env(ManualMode.SWAPPED, n_rituals=n_rituals, length=length, area=area)
+    return GroundingReport(
+        oracle_correct=evaluate(correct, OraclePolicy, seeds, max_steps),
+        reader_correct=evaluate(correct, ManualReaderPolicy, seeds, max_steps),
+        reader_none=evaluate(none, ManualReaderPolicy, seeds, max_steps),
+        reader_swapped=evaluate(swapped, ManualReaderPolicy, seeds, max_steps),
+        notext=evaluate(correct, lambda: NoTextPolicy(), seeds, max_steps),
+    )

@@ -118,3 +118,41 @@ text is the sole rule channel the harness ablates), (2) single-entropy-source de
 Next: P1 — R1 randomized recipes + templated manual + the harness (correct/none/swapped),
 then the critical validation gate (`/validate-gate`): no-text RL must FAIL, oracle must
 SOLVE. Pre-register the gate thresholds before building.
+
+## [2026-06-14] curation | milestone: P1 — R0 ritual achievements + harness PASS the mandatory-reading gate
+
+The critical build milestone (requirements §7 P1). Implemented R0 tutorial-gated hidden
+achievements ("rituals") + the full verification harness + scripted baselines, and cleared
+the pre-registered validation gate (experiment 0002).
+
+Code (`src/crafter_rtfm/`):
+  - `rituals.py` — R0 mechanism: K fixed-name achievements with per-episode RANDOMIZED
+    action-sequence triggers; `RitualManualSource` (templated, paraphrase-varied, facts kept
+    alongside text), `newly_completed` (suffix detection vs TRUE facts), `parse_manual`
+    (text→triggers), `shuffle_rituals` (derangement).
+  - `env.py` — all four `ManualMode`s (correct/none/swapped/shuffled); mode changes ONLY the
+    displayed text, the TRUE rules always score → a wrong manual earns 0. Ritual detection +
+    tutorial score in `info` (facts never in obs).
+  - `harness.py` — first-class grounding API (`grounding_report`/`evaluate`/`run_episode`),
+    metrics reading-necessity & grounding, scripted baselines OraclePolicy / ManualReaderPolicy
+    / NoTextPolicy (bound best-case → stronger than one RL run). Torch-free.
+  - registered `CrafterRTFM-R0-v0`; `tests/test_r0_rituals.py` (10 tests incl. the gate).
+
+GATE RESULT (N=20 held-out seeds, K=3, L=4): oracle(correct)=1.00, reader(correct)=1.00,
+no-text=0.00, reader(none)=0.00, reader(swapped)=0.00 → reading-necessity = grounding = 1.00.
+**All six pre-registered thresholds met — PASS.** Independent review traced the separation
+across 300 seeds (15× N): earned through three distinct info channels, zero leakage, zero
+accidental swapped/no-text successes over 900 ritual slots. Verdict SHIP; two nits folded in
+(str-cast trigger tokens; documented the equal-length detection precondition). Gate runs on a
+small world (area 16×16) since R0 is world-size-independent — keeps the CI assertion ~7s.
+
+Knowledge: experiment `0002` Result+Lesson filled (the durable gate record); `env-architecture`
+updated (module map, built-so-far, extension points); INDEX + CLAUDE updated.
+
+DESIGN CHOICE flagged for the maintainer: R0 triggers are pure action sequences
+(world-independent) — the cheapest vehicle to stand up the harness + gate. They do NOT yet
+exercise Crafter's rich world; world-conditioned triggers are the immediate next enrichment
+(where the "rich-world" half of the gap-claim is earned). Harness/metrics/baselines carry over
+unchanged.
+
+Next: R0 world-conditioned triggers (rich-world enrichment), then R1 randomized recipes.
