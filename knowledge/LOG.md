@@ -285,3 +285,37 @@ core. Full suite 39 passed, ruff clean, publish OK.
 verify-gap → 3 scripted mandatory-reading gates → the learned swap-following proof. Deferred to
 the consumer (world-model) surfacing concrete needs: serious EMMA/LDD learned eval, R2
 referent-swap-on-a-learner, R3, paraphrase/curriculum/vocab breadth, packaging polish.
+
+## [2026-06-14] curation | milestone: rung-4 env-API surface (HO-0005) — held-out splits + four-mode eval API
+
+Consumed handoff HO-0005@commons: the world-model rung-4 manual-conditioned agent needs a
+documented env-API surface. Mapped its six items to concrete API (knowledge/design/rung4-env-api.md):
+items 1 (raw manual text in obs, fixed per episode), 2 (privileged `manual_facts`/`displayed_facts`
+in info, never obs), 3 (four-mode harness — `ManualMode` + make_*_env + run_episode/grounding_report/
+swap_follow_rate), 6 (seed reproducibility) already existed — confirmed with tests + pointers.
+
+New (item 4): `splits.py` — content-disjoint train/test splits over held-out manuals.
+`split_seeds(mechanism, "train"|"eval", n)` buckets episodes by a hash of their RULE CONTENT, so
+train/eval configs are disjoint BY CONSTRUCTION (stronger than disjoint seed ranges, which only
+avoid collisions probabilistically). `config_at(seed)` matches the env's per-episode rng
+(`default_rng([seed, 1])`); `config_space_estimate` reports the space (R1 ≈ 1972 distinct in 2000
+seeds → ≫ any training set). `tests/test_rung4_api.py` asserts content-disjointness, the obs/info
+contract, reproducibility, and the acceptance smoke (an episode in each of the four modes against
+the split). Exported the split API + swap_follow_rate.
+
+Item 5 (no-text-provably-fails per mechanism): R0World ([[0003-r0-world-conditioned-staged-gate]])
+and R1 ([[0004-r1-randomized-recipes-staged-gate]]) gates pointer-documented; **R2 referent-swap is
+NOT built** (deferred, roadmap) — flagged in the doc + handback as out of scope for this handoff
+(needs a separate requirement handoff if rung-4 wants R2).
+
+Also corrected a factual error introduced in the stub milestone: the env draws the rule from
+`default_rng([seed, 1])` (NOT `[seed, 0]`); the stub's train/eval disjointness was by seed-RANGE,
+not a salt. Fixed the text_reader comment + the 0005 Result note; the rigorous content-disjoint
+split now lives in splits.py.
+
+Verify: ruff clean; `uv run pytest` = 43 passed + 1 skipped (test_baselines correctly skipped — the
+default env has no torch, the quarantine working); `uv run --extra baselines pytest` runs the
+learner test (1 passed). publish OK. (splits.py is a small deterministic helper with disjointness
+asserted in tests — judged trivial enough to skip a subagent review.)
+
+Next: hand HO-0005 back to world-model (answered) for their smoke + acceptance.

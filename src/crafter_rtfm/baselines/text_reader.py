@@ -111,10 +111,10 @@ def _bc_dataset(train_seeds: list[int], length: int, n_recipes: int) -> tuple[li
     """Behaviour-cloning data: (manual, step, oracle action) from text only (facts withheld).
 
     Manuals are generated directly from the same generative process the env uses (same
-    RecipeManualSource config), so no env stepping is needed for training. The env draws a
-    reset(seed)'s manual from default_rng([seed, 0]); training uses default_rng([seed, 1]) to
-    draw disjoint, same-distribution instances — so even a train/eval seed-number overlap yields
-    a different recipe (the learner cannot memorize an eval answer).
+    RecipeManualSource config and the same per-episode rng, default_rng([seed, 1])), so no env
+    stepping is needed for training. Train (1000..1255) and eval (100..119) seeds are disjoint
+    *ranges*, so their recipes differ. For a content-disjoint held-out guarantee (rigorous even
+    against rule collisions), use crafter_rtfm.splits.split_seeds (HO-0005).
     """
     src = RecipeManualSource(n_recipes=n_recipes, length=length)
     texts: list[str] = []

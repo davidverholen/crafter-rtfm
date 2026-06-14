@@ -11,6 +11,7 @@ the field-knowledge concepts; ADRs in Decisions record the frozen calls these el
 - [requirements](design/requirements.md) — THE SPEC: read-to-learn-dynamics grounding benchmark on Crafter; mandatory-reading mechanisms (R1/R2/R3), manual generation, verification harness, baselines, phased build with the P1 gate (draft, source of truth)
 - [env-architecture](design/env-architecture.md) — the `crafter_rtfm` package structure + the load-bearing invariants P1+ must respect: the info-vs-obs leakage boundary, single-entropy-source determinism, gym contract, harness/mechanism extension points (draft, P0 implemented)
 - [roadmap](design/roadmap.md) — strategic sequencing (maintainer steer): env is validated; consumer not ready yet → build to scientifically-complete + self-validated, then pause. Priority: R1 → quarantined learnable stub → pause (current)
+- [rung4-env-api](design/rung4-env-api.md) — the env-API surface the world-model rung-4 consumer needs (handoff HO-0005): raw manual in obs, privileged rule in info, four-mode harness, content-disjoint held-out splits (`splits.py`), no-text-fails gate pointers (R0World/R1; R2 not built), seed reproducibility (current)
 
 ## Concepts
 

@@ -66,8 +66,9 @@ staged R1 recipe gate. CI assertion `tests/test_baselines.py::test_learner_follo
 
 **GATE PASSES — grounding now bites on a LEARNER, not a script.** Independent review verified
 the result is earned, not leaked/trivial: (1) train (1000–1255) and eval (100–119) seeds are
-disjoint AND produce different recipes even at the same seed number (env uses `[seed,0]`,
-training `[seed,1]`); (2) the learner reads TEXT only (facts used solely as BC targets); (3)
+disjoint *ranges*, so their recipes differ (correction: both env and training draw the rule from
+`default_rng([seed,1])` — disjointness is by range, not a salt; the rigorous content-disjoint
+split now lives in `splits.py`, HO-0005); (2) the learner reads TEXT only (facts as BC targets); (3)
 with `epochs=0` the architectural prior alone scores correct=0.15 — so the reading rule is
 genuinely *learned*, not hardcoded by the ordinal/copy features; (4) traced held-out seed 105:
 under a swapped manual the learner emits the **swapped** procedure, not the true one — literal

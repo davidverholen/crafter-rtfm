@@ -21,6 +21,7 @@ from crafter_rtfm.harness import (
     make_world_env,
     recipe_grounding_report,
     run_episode,
+    swap_follow_rate,
     world_grounding_report,
 )
 from crafter_rtfm.manual import (
@@ -31,6 +32,13 @@ from crafter_rtfm.manual import (
 )
 from crafter_rtfm.recipes import RecipeManualSource
 from crafter_rtfm.rituals import RitualManualSource
+from crafter_rtfm.splits import (
+    config_at,
+    config_signature,
+    config_space_estimate,
+    split_of,
+    split_seeds,
+)
 from crafter_rtfm.world_rituals import WorldRitualManualSource
 
 __version__ = "0.1.0"
@@ -49,6 +57,9 @@ __all__ = [
     "RecipeManualSource",
     "RitualManualSource",
     "WorldRitualManualSource",
+    "config_at",
+    "config_signature",
+    "config_space_estimate",
     "evaluate",
     "grounding_report",
     "make_env",
@@ -56,6 +67,9 @@ __all__ = [
     "make_world_env",
     "recipe_grounding_report",
     "run_episode",
+    "split_of",
+    "split_seeds",
+    "swap_follow_rate",
     "world_grounding_report",
 ]
 
