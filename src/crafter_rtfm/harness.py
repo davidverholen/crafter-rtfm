@@ -135,6 +135,31 @@ class NoTextPolicy:
         return action
 
 
+class SearchPolicy:
+    """Stronger, ADAPTIVE no-text lower bound: cycles candidate actions to brute-force the
+    trigger from the within-episode reward — what a learned belief-updating agent can
+    approximate, and what the non-adaptive :class:`NoTextPolicy` misses.
+
+    On a staged env where the precondition persists and attempts are unlimited, this solves a
+    short trigger without reading (the within-episode SEARCH leak, HO-0006 / experiment 0006).
+    The ``one_shot`` env option defeats it: with one attempt, cycling cannot help.
+    """
+
+    def __init__(self, *, candidates: list[int] | None = None) -> None:
+        self._cands = candidates or list(range(len(rituals.ACTIONS)))
+        self._i = 0
+
+    def reset(self, obs: dict[str, Any], info: dict[str, Any]) -> None:
+        del obs, info
+        self._i = 0
+
+    def act(self, obs: dict[str, Any], info: dict[str, Any]) -> int:
+        del obs, info
+        action = self._cands[self._i % len(self._cands)]
+        self._i += 1
+        return action
+
+
 def swap_follow_rate(env: CrafterRTFMEnv, policy: Policy, seeds: list[int], length: int) -> float:
     """Fraction of episodes where the policy executes the DISPLAYED manual's procedure.
 

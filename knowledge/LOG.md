@@ -319,3 +319,34 @@ learner test (1 passed). publish OK. (splits.py is a small deterministic helper 
 asserted in tests — judged trivial enough to skip a subagent review.)
 
 Next: hand HO-0005 back to world-model (answered) for their smoke + acceptance.
+
+## [2026-06-14] curation | milestone: one_shot closes the within-episode search leak (HO-0006, vision reading-necessity)
+
+Consumed handoff HO-0006@commons: world-model's vision+text rung-4 agent solves r1 length-1
+WITHOUT reading (swapped≈correct, swap_follow≈0). Diagnosed the leak precisely (refining their
+"staging leaks visually"): the dominant channel is **within-episode SEARCH**, not static vision —
+an ADAPTIVE no-text agent (harness.SearchPolicy, cycles craft actions) scores 0.70 at length-1
+with manual=NONE, brute-forcing the trigger from the within-episode reward (staged precondition
+persists + unlimited attempts + 10-action space). The scripted NoTextPolicy is non-adaptive, so
+the prior gate missed it. length-3 search = 0.00 (not searchable); static gesture-from-inputs
+predictability = 0.143 ≈ chance (0.10) — static vision is a minor leak.
+
+Fix (HO-0006 delegated the how): `CrafterRTFMEnv(one_shot=True)` — the tutorial opportunity is
+forfeit after the first gesture-length window of actions, so the agent gets ONE attempt and
+reading is the only way to act correctly. Verified (experiment 0006, tests/test_r1_vision_safe.py):
+under one_shot length-2, SearchPolicy(none)=0.00 and NoTextPolicy(none)=0.00 (down from 0.70),
+while oracle/reader(correct)=1.00 and swap_follow=1.00 — reading stays necessary AND sufficient.
+
+Code: env.py `one_shot` option (lock after first gesture-length window); harness.py `SearchPolicy`
+(adaptive no-text baseline — the stronger floor that exposes search leaks); exported SearchPolicy;
+make_recipe_env passes one_shot through. Docs: experiment 0006, rung4-env-api (one_shot is the
+recommended config for vision/RL consumers), INDEX, CLAUDE.
+
+Generalizable lesson recorded: a staged controlled-A/B gate must test an ADAPTIVE no-text baseline,
+not just a fixed one — staging that hands the precondition + unlimited attempts is search-
+exploitable for short triggers.
+
+Verify: ruff clean; uv run pytest = 47 passed + 1 skipped (baselines, no torch); publish OK.
+
+Next: hand HO-0006 back to world-model (answered) — they re-run their agent under one_shot to
+confirm the gate now bites for vision+text.

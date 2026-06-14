@@ -63,6 +63,10 @@ verdict + what-to-steal.
   learnable stub: a LEARNER reads held-out recipes and **follows the swapped manual**
   (correct/grounding/swap-follow = 1.00) → grounding is non-vacuous → **gate PASSES**; the env
   is self-validated (pre-registered; torch-isolated, skipped in core CI)
+- [0006-vision-reading-necessity-one-shot](experiments/0006-vision-reading-necessity-one-shot.md)
+  — HO-0006: an adaptive no-text agent brute-forces a short staged trigger from the within-episode
+  reward (search leak, 0.70); `one_shot` scoring closes it (→0.00) while reading still solves +
+  follows swaps → **gate PASSES**; recommended config for vision/RL consumers (pre-registered; CI-wired)
 
 ## Wanted pages (linked but not yet written)
 

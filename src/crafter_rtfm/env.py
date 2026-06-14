@@ -95,6 +95,7 @@ class CrafterRTFMEnv(gym.Env):
         reward: bool = True,
         max_manual_chars: int = 4096,
         stage_context: bool = False,
+        one_shot: bool = False,
         render_mode: str | None = None,
     ) -> None:
         super().__init__()
@@ -114,6 +115,13 @@ class CrafterRTFMEnv(gym.Env):
         # Staging deterministically arranges a world-conditioned ritual's precondition at
         # reset, for the controlled-A/B validation gate (world_rituals.stage_episode).
         self._stage_context = bool(stage_context)
+        # one_shot: the tutorial opportunity is forfeit after the first gesture-length window of
+        # actions — the agent gets ONE attempt at the trigger. This closes the within-episode
+        # SEARCH leak (a staged precondition + unlimited attempts lets an adaptive no-text agent
+        # brute-force the trigger from the reward; HO-0006 / experiment 0006), so reading the
+        # manual is the only way to act correctly on the first attempt. For the staged setting,
+        # where no setup actions are needed (the precondition is handed to the agent).
+        self._one_shot = bool(one_shot)
 
         self._true_manual: Manual | None = None
         self._display_text: str = ""
@@ -122,6 +130,8 @@ class CrafterRTFMEnv(gym.Env):
         # for world-conditioned mechanisms (else None).
         self._history: deque[tuple[str, dict[str, Any] | None]] = deque()
         self._earned: set[str] = set()
+        self._actions_taken = 0
+        self._one_shot_window = 1
         self.render_mode = render_mode
 
         self.action_space = spaces.Discrete(self._crafter.action_space.n)
@@ -161,8 +171,10 @@ class CrafterRTFMEnv(gym.Env):
             mod = _CTX_MECHANISMS.get(self._true_manual.facts.get("mechanism"))
             if mod:
                 mod.stage_episode(self._crafter, self._true_manual.facts)
-        self._history = deque(maxlen=_max_trigger_len(self._true_manual.facts))
+        self._one_shot_window = _max_trigger_len(self._true_manual.facts)
+        self._history = deque(maxlen=self._one_shot_window)
         self._earned = set()
+        self._actions_taken = 0
         return self._obs(image), self._info({}, newly=set())
 
     def step(self, action: int) -> tuple[dict[str, Any], float, bool, bool, dict[str, Any]]:
@@ -174,7 +186,11 @@ class CrafterRTFMEnv(gym.Env):
         image, reward, done, info = self._crafter.step(int(action))
         # Detect tutorial achievements against the TRUE rules (independent of displayed mode).
         self._history.append((self.action_names[int(action)], pre_ctx))
-        newly = _detect(facts, self._history, self._earned)
+        self._actions_taken += 1
+        # one_shot: only the first gesture-length window of actions can earn (then locked), so an
+        # adaptive no-text agent cannot brute-force the trigger across the episode (HO-0006).
+        locked = self._one_shot and self._actions_taken > self._one_shot_window
+        newly = set() if locked else _detect(facts, self._history, self._earned)
         if newly:
             self._earned |= newly
             reward += self._true_manual.facts.get("tutorial_bonus", 0.0) * len(newly)

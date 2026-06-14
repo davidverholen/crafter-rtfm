@@ -58,6 +58,18 @@ space ≫ any training set, so generalization to unseen manuals is a real test).
   until built. If rung-4 needs R2, open a new requirement handoff; this surface covers the two
   built+gated mechanisms.
 
+**For VISION / adaptive (RL) consumers — use `one_shot=True` (HO-0006).** The staged gates above
+prove no-text fails only against a *non-adaptive* scripted policy. An adaptive agent can
+brute-force a short trigger from the within-episode reward (staged precondition persists +
+unlimited attempts), so at small gesture lengths a vision+text RL agent solves *without reading*.
+The fix: `CrafterRTFMEnv(..., one_shot=True)` — the tutorial opportunity is forfeit after the first
+gesture-length window, so the agent gets one attempt and reading is the only way to act correctly.
+Verified (`tests/test_r1_vision_safe.py`, record [[0006-vision-reading-necessity-one-shot]]): the
+adaptive `harness.SearchPolicy(none)` drops 0.70 → 0.00 under `one_shot` (length-2), while
+oracle/reader still solve and follow swaps; the gesture is ~chance-predictable from the staged
+state (not a static visual tell). **Recommended rung-4 config: `make_recipe_env(mode,
+one_shot=True, length=2)`.**
+
 **6. Reproducibility by seed — ✅ exists.**
 `reset(seed=s)` reproduces world, rule, and manual deterministically (single entropy source,
 [[env-architecture]] invariant 2); `config_at` is the standalone seed→rule function. Verified by

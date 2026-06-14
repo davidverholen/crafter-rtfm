@@ -40,15 +40,18 @@ keep the benchmark framework-agnostic (ADR 0001).
 ## Layout
 
 - `src/crafter_rtfm/` — the package: `env.py` (gym `Dict{image,manual}` wrapper + harness
-  modes + staging + mechanism dispatch), `manual.py`, `rituals.py` (R0 action-sequence),
-  `world_rituals.py` (R0 world-conditioned), `recipes.py` (R1 randomized recipes), `harness.py`
-  (grounding API + scripted baselines). `baselines/` — the OPTIONAL torch-isolated learner
-  (`crafter-rtfm[baselines]`); the core never imports it. Build is at the planned **pause**
-  (self-validated); roadmap: `knowledge/design/roadmap.md`. Arch: `…/env-architecture.md`
+  modes + staging + `one_shot` + mechanism dispatch), `manual.py`, `rituals.py` (R0
+  action-sequence), `world_rituals.py` (R0 world-conditioned), `recipes.py` (R1 randomized
+  recipes), `harness.py` (grounding API + scripted baselines incl. adaptive `SearchPolicy`),
+  `splits.py` (content-disjoint held-out splits). `baselines/` — the OPTIONAL torch-isolated
+  learner (`crafter-rtfm[baselines]`); the core never imports it. Consumed handoffs:
+  `../commons/handoffs/`. Roadmap: `knowledge/design/roadmap.md`. Arch: `…/env-architecture.md`
 - `tests/` — pytest; gates are hard CI assertions: `test_p0_env.py`,
   `test_r0_rituals.py::test_p1_mandatory_reading_gate`,
   `test_r0_world.py::test_world_conditioned_staged_gate`,
   `test_r1_recipes.py::test_r1_recipe_staged_gate`,
+  `test_r1_vision_safe.py` (HO-0006: `one_shot` closes the within-episode-search leak),
+  `test_rung4_api.py` (HO-0005 env-API surface),
   `test_baselines.py::test_learner_follows_swapped_manual` (torch-only, skipped in core CI),
   `test_core_quarantine.py` (no DL framework in core)
 - `knowledge/` — the curated, agent-maintained knowledge base (see below)
