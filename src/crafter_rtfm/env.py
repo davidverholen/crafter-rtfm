@@ -117,6 +117,7 @@ class CrafterRTFMEnv(gym.Env):
 
         self._true_manual: Manual | None = None
         self._display_text: str = ""
+        self._display_facts: dict[str, Any] = {}
         # History of (action_name, pre-action context snapshot); the snapshot is only taken
         # for world-conditioned mechanisms (else None).
         self._history: deque[tuple[str, dict[str, Any] | None]] = deque()
@@ -154,7 +155,7 @@ class CrafterRTFMEnv(gym.Env):
         # so rules reproduce in lockstep with the world. R1+ sources draw from THIS rng, not
         # self.np_random. default_rng over an int sequence is reproducible across processes.
         self._true_manual = self._manual_source.generate(np.random.default_rng([base, episode]))
-        self._display_text = self._render_display(base, episode)
+        self._display_text, self._display_facts = self._render_display(base, episode)
 
         if self._stage_context:
             mod = _CTX_MECHANISMS.get(self._true_manual.facts.get("mechanism"))
@@ -187,24 +188,30 @@ class CrafterRTFMEnv(gym.Env):
     def render(self) -> np.ndarray:
         return self._crafter.render()
 
-    def _render_display(self, base: int, episode: int) -> str:
-        """The manual text shown to the agent this episode, per the harness mode."""
+    def _render_display(self, base: int, episode: int) -> tuple[str, dict[str, Any]]:
+        """The manual (text, facts) shown to the agent this episode, per the harness mode.
+
+        Returns the DISPLAYED facts too (what the agent was told) — needed to measure
+        swap-following (does a learner execute the swapped manual?). Scoring still uses the
+        TRUE facts; these are for analysis only and never enter the observation.
+        """
         mode = self._manual_mode
         assert self._true_manual is not None
         if mode is ManualMode.NONE:
-            return ""
+            return "", {}
         if mode is ManualMode.CORRECT:
-            return self._true_manual.text
+            return self._true_manual.text, dict(self._true_manual.facts)
         if mode is ManualMode.SWAPPED:
             # A different episode's manual: same format, wrong triggers for this episode.
             other = self._manual_source.generate(np.random.default_rng([base, episode, _SWAP_SALT]))
-            return other.text
+            return other.text, dict(other.facts)
         # SHUFFLED: this episode's triggers under a wrong name mapping. Dispatch to the
         # mechanism's own shuffler (a no-op when there are <2 rituals to derange).
         rng = np.random.default_rng([base, episode, _SHUFFLE_SALT])
         facts = self._true_manual.facts
         mod = _CTX_MECHANISMS.get(facts.get("mechanism"), rituals)
-        return self._manual_source.render_facts(mod.shuffle_rituals(facts, rng), rng)
+        wrong = mod.shuffle_rituals(facts, rng)
+        return self._manual_source.render_facts(wrong, rng), dict(wrong)
 
     def _obs(self, image: np.ndarray) -> dict[str, Any]:
         return {"image": np.asarray(image, dtype=np.uint8), "manual": self._display_text}
@@ -215,6 +222,9 @@ class CrafterRTFMEnv(gym.Env):
         # Structured ground truth travels in info (for the oracle baseline + harness); it is
         # NOT in the observation, so a none/no-text agent cannot read the rules from it.
         out["manual_facts"] = dict(self._true_manual.facts)
+        # The facts of the DISPLAYED manual (== true facts in correct mode; the swapped/shuffled
+        # episode's facts otherwise). For swap-follow analysis only; never in the observation.
+        out["displayed_facts"] = dict(self._display_facts)
         out["manual_mode"] = self._manual_mode.value
         # The tutorial-achievement score: the unfakeable grounding signal (§3.2 R0).
         out["tutorial_achievements"] = sorted(self._earned)

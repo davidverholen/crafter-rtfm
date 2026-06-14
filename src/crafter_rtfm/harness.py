@@ -135,6 +135,31 @@ class NoTextPolicy:
         return action
 
 
+def swap_follow_rate(env: CrafterRTFMEnv, policy: Policy, seeds: list[int], length: int) -> float:
+    """Fraction of episodes where the policy executes the DISPLAYED manual's procedure.
+
+    Run under `swapped`, this is the literal swap-following criterion (ADR 0004): a grounding
+    learner attends to the swapped manual's procedure tokens and performs them; a memorizer or
+    spurious-cue learner does not. Compares the policy's first `length` actions to the displayed
+    manual's gesture (`info["displayed_facts"]`).
+    """
+    hits = 0
+    for seed in seeds:
+        obs, info = env.reset(seed=seed)
+        policy.reset(obs, info)
+        displayed = info.get("displayed_facts", {}).get("rituals", {})
+        target = next(iter(displayed.values()))["gesture"] if displayed else []
+        actions: list[str] = []
+        for _ in range(length):
+            action = policy.act(obs, info)
+            actions.append(env.action_names[action])
+            obs, _reward, terminated, truncated, info = env.step(action)
+            if terminated or truncated:
+                break
+        hits += int(actions == list(target))
+    return hits / len(seeds) if seeds else 0.0
+
+
 def make_env(
     mode: ManualMode | str, *, n_rituals: int = 3, length: int = 4, **kw: Any
 ) -> CrafterRTFMEnv:

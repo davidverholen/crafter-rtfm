@@ -10,6 +10,13 @@ dependencies = [
     "numpy>=2.4.6",
 ]
 
+# Optional, torch-isolated reference learner (ADR 0002): `pip install crafter-rtfm[baselines]`.
+# Never imported by the core; core CI does not install it.
+[project.optional-dependencies]
+baselines = [
+    "torch>=2.0",
+]
+
 [build-system]
 requires = ["uv_build>=0.11.8,<0.12.0"]
 build-backend = "uv_build"

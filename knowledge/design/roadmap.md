@@ -33,14 +33,17 @@ manuals.
    The canonical P1 mechanism: per-episode scrambled crafting graph → memorization is
    *structurally* impossible. Upgraded the headline from "two hand-built tricks (R0)" to "the
    dynamics themselves are what you must read." Reused the staging + harness; no new deps.
-2. **A minimal learned baseline — quarantined** as an optional extra (`crafter-rtfm[baselines]`,
-   torch isolated, never in core or core CI; [[0002-baselines-are-an-optional-torch-isolated-extra]]).
-   Needed for credibility (a benchmark with no learner shown reads as "maybe impossible"); the
-   serious learned eval is the consumer's job. R2 referent-swap pairs *with* this, since swap
-   only truly bites on a learner.
-3. **Pause.** Defer R2/R3, breadth (paraphrase/curriculum/vocab knobs), and packaging polish
-   until world-model actually uses the env and surfaces concrete needs. Building them now is
-   speculative.
+2. **A minimal learned baseline — quarantined. ✅ DONE (2026-06-14, gate PASSES —
+   [[0005-learnable-stub-swap-following]]).** A thin torch-isolated pointer reader
+   (`crafter-rtfm[baselines]`) trained by BC from text only: on held-out seeds it reads
+   (correct=1.00), reading is necessary (none=0.00), and it **follows the swapped manual**
+   (swap-follow=1.00) → grounding is non-vacuous on a learner (ADR
+   [[0004-stub-acceptance-is-swap-following-on-a-learner]]). This is the result that earns the
+   "self-validated" label.
+3. **Pause — REACHED.** The env is scientifically complete + self-validated (gap → 3 scripted
+   gates → the learned swap-following proof). Defer R2/R3, breadth (paraphrase/curriculum/vocab
+   knobs), and packaging polish until world-model actually uses the env and surfaces concrete
+   needs. The serious EMMA/LDD learned eval and R2-referent-swap-on-a-learner are the consumer's.
 
 ## Standing constraints (now spec'd)
 

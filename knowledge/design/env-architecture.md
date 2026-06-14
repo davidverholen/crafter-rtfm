@@ -81,13 +81,19 @@ admits the empty `NONE`-mode string. Passes gymnasium `check_env`.
 - **R1 randomized recipes + the staged gate**: the canonical read-to-learn-dynamics mechanism
   (scrambled crafting recipes) ([[0004-r1-randomized-recipes-staged-gate]]).
 
-## Planned extension points (not yet built)
+- **Learnable stub (`baselines/`, torch-isolated optional extra)**: a thin pointer reader
+  trained by BC from text only; proves a *learner* grounds and follows the swapped manual
+  ([[0005-learnable-stub-swap-following]]). The env exposes `info["displayed_facts"]` (the shown
+  manual's facts) so the harness can measure `swap_follow_rate`. Core never imports `baselines/`
+  (guarded by `tests/test_core_quarantine.py`).
 
-- **Quarantined learnable stub** (`crafter-rtfm[baselines]`, torch-isolated) — where the
-  swapped/grounding metric finally bites on a learner ([[0002-baselines-are-an-optional-torch-isolated-extra]]).
+## Planned extension points (not yet built — deferred to the consumer per [[roadmap]])
+
 - **Rich-world solvability of the UNSTAGED world/recipe tasks**: the agent reaching the
   condition / gathering the scrambled inputs itself — belongs to learned baselines, not a
   scripted navigator ([[0003-grounding-metric-and-unstaged-task-are-first-class]]).
+- **Serious learned baselines (EMMA/LDD), R2 referent-swap-on-a-learner, breadth/packaging** —
+  await the consumer (world-model) surfacing concrete needs.
 - **Mechanisms (R1 recipes / R2 referents / R3 dynamics)**: new `ManualSource`s + matching
   env-rule overrides that the manual faithfully describes. Open question: overrides as a
   wrapper vs. patched Crafter objects — keep the core framework-agnostic regardless.

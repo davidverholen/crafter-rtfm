@@ -253,3 +253,35 @@ Full suite 36 tests green, ruff clean, publish OK.
 
 Next (per roadmap): quarantined learnable stub (crafter-rtfm[baselines], torch-isolated) — where
 the swapped/grounding metric finally bites on a learner — then PAUSE for the consumer.
+
+## [2026-06-14] curation | milestone: learnable stub — grounding bites on a LEARNER (env self-validated)
+
+Built the quarantined learnable stub (ADR 0004 / experiment 0005) — the validation that makes
+the grounding metric non-vacuous. The scripted `grounding=1.00` was tautological (the script
+executes whatever it parses); a *learner* showing it is real evidence. A thin torch-isolated
+pointer reader reads ONLY the manual text, attends to the t-th action mention, copies its
+action; trained by behaviour-cloning the oracle from text (facts withheld) on train-disjoint
+seeds. On held-out seeds of the staged R1 gate: correct=1.00, none=0.00, swapped=0.00,
+grounding=1.00, **swap-follow=1.00** (under a swapped manual it performs the SWAPPED procedure).
+
+Code: `baselines/` subpackage (text_reader.py: Tokenizer, PointerReader, train_reader,
+LearnedReaderPolicy) — optional `[baselines]` extra (torch>=2, CPU); `env.py` exposes
+`info["displayed_facts"]` (the shown manual's facts) for swap-follow analysis (never in obs);
+`harness.py` `swap_follow_rate`; `tests/test_baselines.py` (importorskip torch) +
+`tests/test_core_quarantine.py` (asserts no DL import in core). pyproject `[baselines]` extra.
+
+Review (effectively SHIP) verified the result is EARNED, not leaked/trivial: train/eval seeds
+disjoint AND produce different recipes (env `[seed,0]` vs training `[seed,1]`); learner reads
+text only; with epochs=0 the architectural prior alone scores 0.15 (so reading is *learned*);
+traced held-out seed 105 — under swapped the learner emits the swapped procedure, not the true
+one; stable across runs + 3 eval slices. Folded in: hardened the quarantine guard to also catch
+`from torch import` (was `import torch`-only); corrected a misleading rng comment; filled 0005
+Result/Lesson.
+
+Core CI posture intact: core-only run (baselines deselected) = 38 passed with no torch import in
+core. Full suite 39 passed, ruff clean, publish OK.
+
+**BUILD PAUSE REACHED** (roadmap): the env is scientifically complete + self-validated —
+verify-gap → 3 scripted mandatory-reading gates → the learned swap-following proof. Deferred to
+the consumer (world-model) surfacing concrete needs: serious EMMA/LDD learned eval, R2
+referent-swap-on-a-learner, R3, paraphrase/curriculum/vocab breadth, packaging polish.

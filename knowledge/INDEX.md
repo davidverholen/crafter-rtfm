@@ -42,6 +42,7 @@ verdict + what-to-steal.
 - [0001-build-on-crafter-not-craftax](decisions/0001-build-on-crafter-not-craftax.md) — original Crafter (PyTorch/gym, framework-agnostic) over Craftax/JAX (proposed)
 - [0002-baselines-are-an-optional-torch-isolated-extra](decisions/0002-baselines-are-an-optional-torch-isolated-extra.md) — learned baselines live behind `[baselines]`, torch never in core/core-CI; serious learned eval is the consumer's (accepted)
 - [0003-grounding-metric-and-unstaged-task-are-first-class](decisions/0003-grounding-metric-and-unstaged-task-are-first-class.md) — report grounding (swapped) first-class; the unstaged navigate-to-condition task is the rich-world headline, staging is gate-only (accepted)
+- [0004-stub-acceptance-is-swap-following-on-a-learner](decisions/0004-stub-acceptance-is-swap-following-on-a-learner.md) — the learnable stub's binding acceptance is swap-following ON A LEARNER, not gate-clearing; the swapped control is mandatory (accepted)
 
 ## Experiments
 
@@ -57,6 +58,10 @@ verdict + what-to-steal.
 - [0004-r1-randomized-recipes-staged-gate](experiments/0004-r1-randomized-recipes-staged-gate.md)
   — R1, the canonical read-to-learn-dynamics mechanism (scrambled recipes); staged gate, L=3
   for a robust floor → **gate PASSES** (pre-registered; CI-wired)
+- [0005-learnable-stub-swap-following](experiments/0005-learnable-stub-swap-following.md) — the
+  learnable stub: a LEARNER reads held-out recipes and **follows the swapped manual**
+  (correct/grounding/swap-follow = 1.00) → grounding is non-vacuous → **gate PASSES**; the env
+  is self-validated (pre-registered; torch-isolated, skipped in core CI)
 
 ## Wanted pages (linked but not yet written)
 
