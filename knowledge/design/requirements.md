@@ -118,6 +118,21 @@ obs mode (pixel default; optional symbolic for cheap ablations).
 - An **oracle** (env exposes the structured rules directly) — upper bound + sanity that the
   task is solvable *with* the info.
 
+**Binding amendment (2026-06-14, maintainer steer — ADRs 0002/0003):**
+- **Learned baselines are an optional, torch-isolated extra** (`crafter-rtfm[baselines]`),
+  never in the core or core CI (ADR 0001 holds). The benchmark ships the env + harness +
+  *scripted* baselines + a thin learnable reference *stub*; the serious EMMA/LDD-style training
+  run that proves rich-world solvability is the **consumer's** job downstream
+  ([[0002-baselines-are-an-optional-torch-isolated-extra]]).
+- **Grounding = score(correct) − score(swapped) is a first-class reported metric** alongside
+  reading-necessity (it is what rules out the "agent just can't act" confound). The
+  **unstaged** navigate-to-condition task is the **rich-world headline**; env-staging is a
+  gate-only device and may not stand in for the rich-world claim
+  ([[0003-grounding-metric-and-unstaged-task-are-first-class]]).
+- **Build order:** R1 randomized recipes next → quarantined learnable stub (R2 referent-swap
+  pairs here) → **pause** for the consumer (defer R2/R3 breadth/packaging). See
+  [[roadmap]].
+
 ## 6. Non-goals
 
 - Not a general instruction-follower (that is CrafText). Not a Minecraft replacement (that's

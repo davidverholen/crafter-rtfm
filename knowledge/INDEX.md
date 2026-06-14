@@ -10,6 +10,7 @@ the field-knowledge concepts; ADRs in Decisions record the frozen calls these el
 
 - [requirements](design/requirements.md) — THE SPEC: read-to-learn-dynamics grounding benchmark on Crafter; mandatory-reading mechanisms (R1/R2/R3), manual generation, verification harness, baselines, phased build with the P1 gate (draft, source of truth)
 - [env-architecture](design/env-architecture.md) — the `crafter_rtfm` package structure + the load-bearing invariants P1+ must respect: the info-vs-obs leakage boundary, single-entropy-source determinism, gym contract, harness/mechanism extension points (draft, P0 implemented)
+- [roadmap](design/roadmap.md) — strategic sequencing (maintainer steer): env is validated; consumer not ready yet → build to scientifically-complete + self-validated, then pause. Priority: R1 → quarantined learnable stub → pause (current)
 
 ## Concepts
 
@@ -39,6 +40,8 @@ verdict + what-to-steal.
 ## Decisions (ADRs)
 
 - [0001-build-on-crafter-not-craftax](decisions/0001-build-on-crafter-not-craftax.md) — original Crafter (PyTorch/gym, framework-agnostic) over Craftax/JAX (proposed)
+- [0002-baselines-are-an-optional-torch-isolated-extra](decisions/0002-baselines-are-an-optional-torch-isolated-extra.md) — learned baselines live behind `[baselines]`, torch never in core/core-CI; serious learned eval is the consumer's (accepted)
+- [0003-grounding-metric-and-unstaged-task-are-first-class](decisions/0003-grounding-metric-and-unstaged-task-are-first-class.md) — report grounding (swapped) first-class; the unstaged navigate-to-condition task is the rich-world headline, staging is gate-only (accepted)
 
 ## Experiments
 

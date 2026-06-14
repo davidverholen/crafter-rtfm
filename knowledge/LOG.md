@@ -194,3 +194,30 @@ tests green, ruff clean, publish OK.
 Next (open for the maintainer): rich-world solvability of the UNSTAGED world task via a learned
 manual-conditioned baseline (EMMA-style) vs no-text — or move to R1 randomized recipes. Both
 were flagged as a fork; the staged-gate pattern + harness carry over.
+
+## [2026-06-14] curation | milestone: lock strategic direction — R1 next, baselines quarantined, unstaged task is the headline
+
+The consumer (world-model) maintainer relayed direction; captured as durable spec/decisions
+(not just advice). Key frame: today's world-model results confirmed Crafter's depth wall is
+exploration/credit-bound (even SOTA can't explore to the deep tree) — the strongest motivation
+for crafter-rtfm (reading the recipe is a different route to depth than discovering it). But
+the consumer is mid-rung-3 on plain Crafter (~2.61%); read-to-learn-dynamics is rung-4+, so
+crafter-rtfm builds to "scientifically complete + self-validated", then PAUSES rather than
+over-building ahead of a consumer whose real requirements haven't crystallized.
+
+Decisions recorded:
+  - ADR 0002 (accepted): learned baselines are an optional torch-isolated extra
+    (`crafter-rtfm[baselines]`), never in core/core-CI; ship a thin learnable stub, the serious
+    EMMA/LDD run is the consumer's. ADR 0001 (framework-agnostic core) holds.
+  - ADR 0003 (accepted): grounding (swapped) is a first-class reported metric (rules out the
+    "agent just can't act" confound); the UNSTAGED navigate-to-condition task is the rich-world
+    headline — staging is a gate-only device, must not stand in for the rich-world claim. R2
+    referent-swap pairs with the learned stub (swap only bites on a learner).
+  - design/roadmap.md: the sequencing + priority order (R1 → quarantined stub → pause).
+  - requirements.md: binding amendment to §5 referencing the ADRs + build order (applied per
+    the maintainer's relayed steer; requirements is owner:human).
+
+INDEX updated (2 ADRs, roadmap). No code change this milestone — direction lock only.
+
+Next: build R1 — randomized recipes (per-episode scrambled crafting graph; manual states the
+recipes; memorization structurally impossible). Reuses staging + harness; no new deps.
