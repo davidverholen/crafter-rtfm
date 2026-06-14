@@ -22,6 +22,11 @@ mandatory-reading mechanisms (R1+) and the harness build on. Implemented at P0
 - `rituals.py` — **R0** tutorial-gated hidden achievements: `RitualManualSource` (fixed
   names, per-episode randomized action-sequence triggers), `newly_completed` (suffix
   detection), `parse_manual` (text→triggers, the reader's eyes), `shuffle_rituals`.
+- `world_rituals.py` — **R0 world-conditioned** (rich-world): a randomized gesture performed
+  while a randomized `{facing, time}` world context holds; precondition checked at the
+  gesture's first action; `snapshot`/`satisfies`/`stage` read & arrange Crafter state.
+  Validation gate uses env-**staging** (confound-free A/B, no scripted player); the no-text
+  floor rests on gesture entropy (not window-limiting).
 - `env.py` — `CrafterRTFMEnv(gymnasium.Env)` wraps `crafter.Env`; `ManualMode` enum is the
   full harness (`CORRECT`/`NONE`/`SWAPPED`/`SHUFFLED`); hosts ritual detection + tutorial
   scoring in `info`.
@@ -63,16 +68,16 @@ admits the empty `NONE`-mode string. Passes gymnasium `check_env`.
 ## Built so far
 
 - **P0**: gym `Dict{image, manual}` wrapper + dummy manual.
-- **R0 + harness (the P1 gate)**: ritual achievements, all four `ManualMode`s, the
-  first-class harness API, scripted oracle/reader/no-text baselines, and the passing
-  validation gate ([[0002-p1-r0-mandatory-reading-gate]]).
+- **R0 + harness (the P1 gate)**: action-sequence ritual achievements, all four
+  `ManualMode`s, the first-class harness API, scripted oracle/reader/no-text baselines, the
+  passing validation gate ([[0002-p1-r0-mandatory-reading-gate]]).
+- **R0 world-conditioned (rich-world) + the staged gate**: triggers tied to Crafter world
+  state, env-staging for a confound-free gate ([[0003-r0-world-conditioned-staged-gate]]).
 
 ## Planned extension points (not yet built)
 
-- **R0 enrichment (next)**: world-conditioned triggers (drop wood on stone at night, then
-  sleep) so the rich world is exercised — reuses the harness/metrics/baselines unchanged.
-  Requires the trigger detector to read Crafter world/inventory state, not just the action
-  stream.
+- **Rich-world solvability of the UNSTAGED world task**: the agent reaching the condition
+  itself — belongs to learned baselines (P4), not a scripted navigator.
 - **Mechanisms (R1 recipes / R2 referents / R3 dynamics)**: new `ManualSource`s + matching
   env-rule overrides that the manual faithfully describes. Open question: overrides as a
   wrapper vs. patched Crafter objects — keep the core framework-agnostic regardless.

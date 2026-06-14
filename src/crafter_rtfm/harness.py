@@ -21,11 +21,19 @@ from typing import Any, Protocol
 
 import numpy as np
 
-from crafter_rtfm import rituals
+from crafter_rtfm import rituals, world_rituals
 from crafter_rtfm.env import CrafterRTFMEnv, ManualMode
 
 _ACTION_INDEX = {name: i for i, name in enumerate(rituals.ACTIONS)}
 _NOOP = _ACTION_INDEX["noop"]
+
+
+def _gestures(facts: dict[str, Any]) -> dict[str, list[str]]:
+    """Normalize either facts schema to a name->gesture (action-sequence) map."""
+    out: dict[str, list[str]] = {}
+    for name, spec in facts.get("rituals", {}).items():
+        out[name] = spec if isinstance(spec, list) else spec["gesture"]
+    return out
 
 
 def _plan_indices(ritual_map: dict[str, list[str]]) -> list[int]:
@@ -68,7 +76,7 @@ class OraclePolicy(_PlanPolicy):
 
     def reset(self, obs: dict[str, Any], info: dict[str, Any]) -> None:
         del obs
-        self._set_plan(_plan_indices(info.get("manual_facts", {}).get("rituals", {})))
+        self._set_plan(_plan_indices(_gestures(info.get("manual_facts", {}))))
 
 
 class ManualReaderPolicy(_PlanPolicy):
@@ -190,6 +198,46 @@ def grounding_report(
     correct = make_env(ManualMode.CORRECT, n_rituals=n_rituals, length=length, area=area)
     none = make_env(ManualMode.NONE, n_rituals=n_rituals, length=length, area=area)
     swapped = make_env(ManualMode.SWAPPED, n_rituals=n_rituals, length=length, area=area)
+    return GroundingReport(
+        oracle_correct=evaluate(correct, OraclePolicy, seeds, max_steps),
+        reader_correct=evaluate(correct, ManualReaderPolicy, seeds, max_steps),
+        reader_none=evaluate(none, ManualReaderPolicy, seeds, max_steps),
+        reader_swapped=evaluate(swapped, ManualReaderPolicy, seeds, max_steps),
+        notext=evaluate(correct, lambda: NoTextPolicy(), seeds, max_steps),
+    )
+
+
+def make_world_env(
+    mode: ManualMode | str, *, n_rituals: int = 1, length: int = 3, stage: bool = True, **kw: Any
+) -> CrafterRTFMEnv:
+    """Build a WORLD-conditioned R0 env; ``stage`` arranges the precondition for the gate."""
+    return CrafterRTFMEnv(
+        manual_source=world_rituals.WorldRitualManualSource(n_rituals=n_rituals, length=length),
+        manual_mode=mode,
+        stage_context=stage,
+        **kw,
+    )
+
+
+def world_grounding_report(
+    seeds: list[int],
+    *,
+    n_rituals: int = 1,
+    length: int = 3,
+    max_steps: int = 48,
+    area: tuple[int, int] = (16, 16),
+) -> GroundingReport:
+    """The env-STAGED world-conditioned ablation (experiment 0003).
+
+    Stages the ritual's precondition identically for every policy, so the only variable is
+    manual access — a confound-free A/B (no scripted navigation). The no-text floor is
+    measured WITH staging applied, so it honestly tests the maintainer's caveat that staging
+    must not prime the state into tripping the achievement.
+    """
+    kw = {"n_rituals": n_rituals, "length": length, "stage": True, "area": area}
+    correct = make_world_env(ManualMode.CORRECT, **kw)
+    none = make_world_env(ManualMode.NONE, **kw)
+    swapped = make_world_env(ManualMode.SWAPPED, **kw)
     return GroundingReport(
         oracle_correct=evaluate(correct, OraclePolicy, seeds, max_steps),
         reader_correct=evaluate(correct, ManualReaderPolicy, seeds, max_steps),

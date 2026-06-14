@@ -48,6 +48,9 @@ verdict + what-to-steal.
 - [0002-p1-r0-mandatory-reading-gate](experiments/0002-p1-r0-mandatory-reading-gate.md) — the
   critical P1 gate: R0 ritual achievements → no-text/none/swapped score 0.00, oracle/reader
   score 1.00, reading-necessity = grounding = 1.00 → **gate PASSES** (pre-registered; CI-wired)
+- [0003-r0-world-conditioned-staged-gate](experiments/0003-r0-world-conditioned-staged-gate.md)
+  — rich-world enrichment: world-conditioned triggers + env-staged confound-free gate →
+  same perfect separation; floor rests on gesture entropy → **gate PASSES** (pre-registered; CI-wired)
 
 ## Wanted pages (linked but not yet written)
 

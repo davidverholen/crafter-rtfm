@@ -17,7 +17,9 @@ from crafter_rtfm.harness import (
     evaluate,
     grounding_report,
     make_env,
+    make_world_env,
     run_episode,
+    world_grounding_report,
 )
 from crafter_rtfm.manual import (
     MANUAL_CHARSET,
@@ -26,6 +28,7 @@ from crafter_rtfm.manual import (
     ManualSource,
 )
 from crafter_rtfm.rituals import RitualManualSource
+from crafter_rtfm.world_rituals import WorldRitualManualSource
 
 __version__ = "0.1.0"
 
@@ -41,10 +44,13 @@ __all__ = [
     "NoTextPolicy",
     "OraclePolicy",
     "RitualManualSource",
+    "WorldRitualManualSource",
     "evaluate",
     "grounding_report",
     "make_env",
+    "make_world_env",
     "run_episode",
+    "world_grounding_report",
 ]
 
 
@@ -60,4 +66,10 @@ _register("CrafterRTFM-P0-v0", kwargs={"manual_mode": "correct"})
 _register(
     "CrafterRTFM-R0-v0",
     kwargs={"manual_source": RitualManualSource(), "manual_mode": "correct"},
+)
+# R0 world-conditioned (the full unstaged task — the agent must reach the condition itself;
+# staging is a gate-only device, see world_grounding_report).
+_register(
+    "CrafterRTFM-R0World-v0",
+    kwargs={"manual_source": WorldRitualManualSource(), "manual_mode": "correct"},
 )

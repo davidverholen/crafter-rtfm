@@ -156,3 +156,41 @@ exercise Crafter's rich world; world-conditioned triggers are the immediate next
 unchanged.
 
 Next: R0 world-conditioned triggers (rich-world enrichment), then R1 randomized recipes.
+
+## [2026-06-14] curation | milestone: R0 world-conditioned + env-staged gate (rich-world enrichment)
+
+Per the maintainer's steer (recorded in 0003): enriched R0 so triggers are WORLD-CONDITIONED
+— a randomized gesture performed while a randomized {facing, time} Crafter condition holds —
+and proved the mandatory-reading property in the rich-world setting via an ENV-STAGED gate
+(env arranges the precondition identically for oracle + no-text; only manual access differs;
+no scripted Crafter player).
+
+Code:
+  - `world_rituals.py` (new) — WorldRitualManualSource, precondition-at-first-action detection
+    (newly_completed over (action, context) history), snapshot/satisfies/stage reading &
+    arranging Crafter state, parse_manual, shuffle.
+  - `env.py` — (action, pre-context) history; detection dispatch by facts["mechanism"];
+    `stage_context` reset option; SHUFFLED dispatched to the right shuffler.
+  - `harness.py` — `_gestures` schema normalizer (OraclePolicy handles both), `make_world_env`,
+    `world_grounding_report` (staged). Registered `CrafterRTFM-R0World-v0` (unstaged real task).
+  - `tests/test_r0_world.py` — 8 tests incl. the staged gate + a staging-required test.
+
+GATE RESULT (0003, N=20, K=1, L=3, staged): oracle=1.00, reader(correct)=1.00,
+no-text=none=swapped=0.00 → reading-necessity = grounding = 1.00. PASS.
+
+Review (verdict SHIP-after-importants; no blockers) traced one seed end-to-end and confirmed
+the separation is earned, then surfaced two corrections now folded in:
+  1. The no-text floor rests on GESTURE ENTROPY, not window-limiting — under staging a
+     persistent condition (static tile, daytime) can hold every step. Docs/experiment fixed;
+     L documented as the floor guarantee.
+  2. Spawn-context LEAK — the player spawns facing grass by day, so a {grass, day} requirement
+     would be trivially true at spawn, leaking unstaged episodes. Excluded `grass` from the
+     facing vocab; `test_staging_is_required` now asserts this structurally and that the
+     unstaged oracle scores exactly 0.0.
+
+Knowledge: 0003 Result+Lesson filled; env-architecture, INDEX, CLAUDE updated. Full suite 28
+tests green, ruff clean, publish OK.
+
+Next (open for the maintainer): rich-world solvability of the UNSTAGED world task via a learned
+manual-conditioned baseline (EMMA-style) vs no-text — or move to R1 randomized recipes. Both
+were flagged as a fork; the staged-gate pattern + harness carry over.

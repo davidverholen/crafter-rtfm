@@ -40,12 +40,13 @@ keep the benchmark framework-agnostic (ADR 0001).
 ## Layout
 
 - `src/crafter_rtfm/` — the package: `env.py` (gym `Dict{image,manual}` wrapper + harness
-  modes), `manual.py` (`Manual`/`ManualSource`), `rituals.py` (R0 tutorial-gated
-  achievements), `harness.py` (grounding API + scripted baselines). P0 + R0 + the P1 gate
-  done; R0 enrichment / R1–R3 / learned baselines next. Arch:
-  `knowledge/design/env-architecture.md`
-- `tests/` — pytest; `test_p0_env.py` (P0), `test_r0_rituals.py` (R0 + the P1 validation
-  gate `test_p1_mandatory_reading_gate`, a hard CI assertion)
+  modes + staging), `manual.py` (`Manual`/`ManualSource`), `rituals.py` (R0 action-sequence
+  achievements), `world_rituals.py` (R0 world-conditioned + staging), `harness.py` (grounding
+  API + scripted baselines). P0 + R0 (action + world-conditioned) + both validation gates
+  done; R1–R3 / learned baselines next. Arch: `knowledge/design/env-architecture.md`
+- `tests/` — pytest; `test_p0_env.py` (P0), `test_r0_rituals.py` (R0 + P1 gate
+  `test_p1_mandatory_reading_gate`), `test_r0_world.py` (world-conditioned + staged gate
+  `test_world_conditioned_staged_gate`) — both gates are hard CI assertions
 - `knowledge/` — the curated, agent-maintained knowledge base (see below)
 - `.claude/` — this project's own skills + subagents (see below); `scripts/` — repo tooling
 
