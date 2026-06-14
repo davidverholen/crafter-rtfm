@@ -51,6 +51,7 @@ keep the benchmark framework-agnostic (ADR 0001).
   `test_r0_world.py::test_world_conditioned_staged_gate`,
   `test_r1_recipes.py::test_r1_recipe_staged_gate`,
   `test_r1_vision_safe.py` (HO-0006: `one_shot` closes the within-episode-search leak),
+  `test_r1_reading_shaping.py` (HO-0007: dense reading-gated shaping for ignition),
   `test_rung4_api.py` (HO-0005 env-API surface),
   `test_baselines.py::test_learner_follows_swapped_manual` (torch-only, skipped in core CI),
   `test_core_quarantine.py` (no DL framework in core)

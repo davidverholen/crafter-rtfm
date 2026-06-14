@@ -70,6 +70,17 @@ oracle/reader still solve and follow swaps; the gesture is ~chance-predictable f
 state (not a static visual tell). **Recommended rung-4 config: `make_recipe_env(mode,
 one_shot=True, length=2)`.**
 
+**Training-time reading-gated shaping (HO-0007) — for IGNITION under `one_shot`.** `one_shot`'s
+single scored attempt is too sparse for a from-scratch learner to bootstrap reading.
+`CrafterRTFMEnv(reading_shaping_coef=c)` adds a dense per-step reward `+c` for advancing through
+the DISPLAYED manual's gesture — reading-gated (the gesture is ⊥ vision/world; a cycler is pinned
+at the chance floor while a reader climbs 20×), separate from the achievement (search-proof,
+never inflates eval), and annealable (`env.reading_shaping_coef` is public/settable; eval uses 0).
+`info["reading_shaping"]` breaks it out; use `reward=False` to isolate the reading signal from base
+Crafter reward. Record: [[0007-reading-shaping-ignition]]; gate `tests/test_r1_reading_shaping.py`.
+Recommended ignition config: `make_recipe_env(CORRECT, length=1, one_shot=True,
+reading_shaping_coef=c)`, anneal `c → 0`, then evaluate on held-out `one_shot` with shaping off.
+
 **6. Reproducibility by seed — ✅ exists.**
 `reset(seed=s)` reproduces world, rule, and manual deterministically (single entropy source,
 [[env-architecture]] invariant 2); `config_at` is the standalone seed→rule function. Verified by

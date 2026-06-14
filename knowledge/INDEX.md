@@ -67,6 +67,10 @@ verdict + what-to-steal.
   — HO-0006: an adaptive no-text agent brute-forces a short staged trigger from the within-episode
   reward (search leak, 0.70); `one_shot` scoring closes it (→0.00) while reading still solves +
   follows swaps → **gate PASSES**; recommended config for vision/RL consumers (pre-registered; CI-wired)
+- [0007-reading-shaping-ignition](experiments/0007-reading-shaping-ignition.md) — HO-0007:
+  `one_shot` was too sparse to ignite a from-scratch learner; `reading_shaping_coef` gives a dense
+  reading-gated gradient (reader 20× a cycler; search-proof; annealable/off at eval) → **properties
+  PASS** (ignition itself is world-model's to confirm) (pre-registered; CI-wired)
 
 ## Wanted pages (linked but not yet written)
 

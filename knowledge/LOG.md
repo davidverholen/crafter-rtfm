@@ -350,3 +350,28 @@ Verify: ruff clean; uv run pytest = 47 passed + 1 skipped (baselines, no torch);
 
 Next: hand HO-0006 back to world-model (answered) — they re-run their agent under one_shot to
 confirm the gate now bites for vision+text.
+
+## [2026-06-14] curation | milestone: reading-gated dense shaping for ignition (HO-0007)
+
+Consumed handoff HO-0007@commons (the follow-up crafter-rtfm pre-flagged on HO-0006): one_shot made
+reading mandatory but the reward too sparse for a from-scratch learner to ignite. Built
+`CrafterRTFMEnv(reading_shaping_coef=c)` — a dense per-step reward for advancing through the
+DISPLAYED manual's gesture. Reading-gated (the gesture is ⊥ vision/world per exp 0006, so only
+reading climbs it), separate from the achievement (still one_shot vs TRUE facts → search-proof, no
+eval inflation), and annealable (public attr; eval uses 0). `info["reading_shaping"]` breaks it out.
+
+Verified (experiment 0007, tests/test_r1_reading_shaping.py): a reading-follower gets 20.0
+shaping/episode vs a cycler 1.0 (chance) vs no-text 0.0 — a 20× reader/search gradient (the
+load-bearing property 2); SearchPolicy under shaping+one_shot still earns the achievement 0.00 (no
+leak reopened); coef=0 → zero shaping and the achievement is unchanged (honest eval); reproducible.
+
+The env delivers the dense reading-correlated gradient + property proofs; IGNITION itself (RL reward
+climbs + swap_follow rises on honest eval) is world-model's acceptance — they train under
+reading_shaping_coef annealed→0 and guard the reject case (correct climbs but swap_follow≈0).
+
+Code: env.py `reading_shaping_coef` (+ `_reading_shaping`, `_gesture_of`, `info["reading_shaping"]`);
+make_recipe_env passes it through. Docs: experiment 0007, rung4-env-api (training-time shaping
+section), INDEX, CLAUDE. Verify: ruff clean; uv run pytest = 51 passed + 1 skipped (baselines, no
+torch); publish OK.
+
+Next: hand HO-0007 back to world-model (answered) — they confirm ignition + reading on their agent.

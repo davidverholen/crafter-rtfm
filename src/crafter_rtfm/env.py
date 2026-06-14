@@ -60,6 +60,15 @@ def _detect(
     return mod.newly_completed(facts, list(history), earned) if mod else set()
 
 
+def _gesture_of(facts: dict[str, Any]) -> list[str]:
+    """The (single) ritual's gesture/procedure, for either facts schema (empty if none)."""
+    rits = facts.get("rituals", {})
+    if not rits:
+        return []
+    spec = next(iter(rits.values()))
+    return list(spec if isinstance(spec, list) else spec["gesture"])
+
+
 class ManualMode(enum.Enum):
     """Which manual text the agent receives — the verification harness (§3.5).
 
@@ -96,6 +105,7 @@ class CrafterRTFMEnv(gym.Env):
         max_manual_chars: int = 4096,
         stage_context: bool = False,
         one_shot: bool = False,
+        reading_shaping_coef: float = 0.0,
         render_mode: str | None = None,
     ) -> None:
         super().__init__()
@@ -122,6 +132,14 @@ class CrafterRTFMEnv(gym.Env):
         # manual is the only way to act correctly on the first attempt. For the staged setting,
         # where no setup actions are needed (the precondition is handed to the agent).
         self._one_shot = bool(one_shot)
+        # Training-time reading-gated shaping (HO-0007 / experiment 0007): a dense per-step reward
+        # for performing the DISPLAYED manual's gesture in order. Reading-gated (the gesture is in
+        # the text only, ⊥ vision/world), so a no-text/search policy gains only chance-level
+        # shaping and cannot climb without reading; it does NOT change the achievement (still
+        # one_shot, scored vs TRUE facts), so set it to 0 for the honest eval. Public + annealable.
+        self.reading_shaping_coef = float(reading_shaping_coef)
+        self._displayed_gesture: list[str] = []
+        self._shaping_ptr = 0
 
         self._true_manual: Manual | None = None
         self._display_text: str = ""
@@ -175,6 +193,9 @@ class CrafterRTFMEnv(gym.Env):
         self._history = deque(maxlen=self._one_shot_window)
         self._earned = set()
         self._actions_taken = 0
+        # Shaping targets the DISPLAYED manual's gesture (what the agent can read this episode).
+        self._displayed_gesture = _gesture_of(self._display_facts)
+        self._shaping_ptr = 0
         return self._obs(image), self._info({}, newly=set())
 
     def step(self, action: int) -> tuple[dict[str, Any], float, bool, bool, dict[str, Any]]:
@@ -184,8 +205,9 @@ class CrafterRTFMEnv(gym.Env):
         mod = _CTX_MECHANISMS.get(facts.get("mechanism"))
         pre_ctx = mod.snapshot(self._crafter) if mod else None
         image, reward, done, info = self._crafter.step(int(action))
+        action_name = self.action_names[int(action)]
         # Detect tutorial achievements against the TRUE rules (independent of displayed mode).
-        self._history.append((self.action_names[int(action)], pre_ctx))
+        self._history.append((action_name, pre_ctx))
         self._actions_taken += 1
         # one_shot: only the first gesture-length window of actions can earn (then locked), so an
         # adaptive no-text agent cannot brute-force the trigger across the episode (HO-0006).
@@ -194,12 +216,34 @@ class CrafterRTFMEnv(gym.Env):
         if newly:
             self._earned |= newly
             reward += self._true_manual.facts.get("tutorial_bonus", 0.0) * len(newly)
+        # Reading-gated shaping: a dense reward for performing the DISPLAYED gesture in order.
+        # Independent of the achievement (above), so it never inflates the eval metric (which
+        # runs with coef = 0). See __init__.
+        shaping = self._reading_shaping(action_name)
+        reward += shaping
         # Crafter sets discount = 1 - float(dead); recover terminated (death) vs truncated
         # (episode length reached) from it.
         dead = float(info.get("discount", 1.0)) == 0.0
         terminated = bool(dead)
         truncated = bool(done and not dead)
-        return self._obs(image), float(reward), terminated, truncated, self._info(info, newly)
+        out = self._info(info, newly)
+        out["reading_shaping"] = shaping
+        return self._obs(image), float(reward), terminated, truncated, out
+
+    def _reading_shaping(self, action_name: str) -> float:
+        """Dense, reading-gated shaping: reward for advancing through the DISPLAYED gesture.
+
+        Reading-gated: the displayed gesture is carried only by the manual text (it is ~chance
+        from vision/world), so a no-text/search policy advances only by chance and cannot climb
+        without reading. Empty under NONE (no manual to read).
+        """
+        if self.reading_shaping_coef <= 0.0 or not self._displayed_gesture:
+            return 0.0
+        if action_name == self._displayed_gesture[self._shaping_ptr]:
+            self._shaping_ptr = (self._shaping_ptr + 1) % len(self._displayed_gesture)
+            return self.reading_shaping_coef
+        self._shaping_ptr = 0
+        return 0.0
 
     def render(self) -> np.ndarray:
         return self._crafter.render()
