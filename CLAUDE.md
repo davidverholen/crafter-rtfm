@@ -93,6 +93,8 @@ session must follow:
    a validation gate cleared), verify (tests/lint) → curate the KB → commit everything. No
    milestone leaves uncommitted changes; no commit carries an uncurated KB.
 
+**Cross-domain handoffs:** read `../commons/CONTRACT.md` before issuing or consuming a requirement/question/decision/status to or from the world-model research domain.
+
 ## Code conventions
 
 - Python 3.12, ruff (line length 100, select `E,F,I,UP,B,SIM`), type hints on public APIs.
