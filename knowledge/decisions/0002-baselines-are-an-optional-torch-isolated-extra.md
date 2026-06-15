@@ -1,6 +1,6 @@
 ---
 status: current
-owner: human
+owner: crafter-rtfm
 scope: local
 sources: []
 verified: true
@@ -9,7 +9,7 @@ last_reviewed: 2026-06-14
 
 # 0002: Learned baselines are an optional, torch-isolated extra — never in the core
 
-**Status:** accepted (per the consumer/world-model maintainer's steer, 2026-06-14)
+**Status:** accepted (per the consumer/world-model steer, 2026-06-14)
 
 ## Context
 

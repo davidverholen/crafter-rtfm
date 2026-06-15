@@ -29,7 +29,7 @@ OUR target). Env not yet implemented — this is SPEC/scaffold stage.
 
 ## [2026-06-14] curation | goal sharpened (tutorial-gated hidden achievements) + license corrected
 
-The maintainer reiterated the core goal: extend Crafter with ADDITIONAL achievements that are
+Core goal (reiterated): extend Crafter with ADDITIONAL achievements that are
 hidden from pure exploration but unlockable ONLY by reading a per-episode tutorial -> tutorial
 points are a direct, unfakeable grounding signal. Added as the HEADLINE mechanism R0 in
 requirements.md (with the critical per-episode-randomization rule: triggers must vary each
@@ -89,7 +89,7 @@ multi-environment grounding benchmark" as future work — crafter-rtfm's mandate
 baselines stolen and recorded: per-episode randomization + train/eval referent disjointness
 + co-occurrence neutrality (R1/R2); RTFM Rock-Paper-Scissors minimal unit; EMMA + LDD +
 oracle + no-text as the baseline set (Messenger anchors: oracle ≈96%, no-grounding floor
-≈0–2%). `0001-verify-gap` is `owner: human`/`draft` pending the maintainer's review.
+≈0–2%). `0001-verify-gap` is draft/meaning-bearing pending review.
 
 Next: P0 — wrap Crafter as a gym `Dict{image, manual}` env with a dummy manual, end to end.
 
@@ -149,7 +149,7 @@ small world (area 16×16) since R0 is world-size-independent — keeps the CI as
 Knowledge: experiment `0002` Result+Lesson filled (the durable gate record); `env-architecture`
 updated (module map, built-so-far, extension points); INDEX + CLAUDE updated.
 
-DESIGN CHOICE flagged for the maintainer: R0 triggers are pure action sequences
+DESIGN CHOICE flagged for review: R0 triggers are pure action sequences
 (world-independent) — the cheapest vehicle to stand up the harness + gate. They do NOT yet
 exercise Crafter's rich world; world-conditioned triggers are the immediate next enrichment
 (where the "rich-world" half of the gap-claim is earned). Harness/metrics/baselines carry over
@@ -159,7 +159,7 @@ Next: R0 world-conditioned triggers (rich-world enrichment), then R1 randomized 
 
 ## [2026-06-14] curation | milestone: R0 world-conditioned + env-staged gate (rich-world enrichment)
 
-Per the maintainer's steer (recorded in 0003): enriched R0 so triggers are WORLD-CONDITIONED
+Per the consumer/world-model steer (recorded in 0003): enriched R0 so triggers are WORLD-CONDITIONED
 — a randomized gesture performed while a randomized {facing, time} Crafter condition holds —
 and proved the mandatory-reading property in the rich-world setting via an ENV-STAGED gate
 (env arranges the precondition identically for oracle + no-text; only manual access differs;
@@ -191,13 +191,13 @@ the separation is earned, then surfaced two corrections now folded in:
 Knowledge: 0003 Result+Lesson filled; env-architecture, INDEX, CLAUDE updated. Full suite 28
 tests green, ruff clean, publish OK.
 
-Next (open for the maintainer): rich-world solvability of the UNSTAGED world task via a learned
+Next (open question): rich-world solvability of the UNSTAGED world task via a learned
 manual-conditioned baseline (EMMA-style) vs no-text — or move to R1 randomized recipes. Both
 were flagged as a fork; the staged-gate pattern + harness carry over.
 
 ## [2026-06-14] curation | milestone: lock strategic direction — R1 next, baselines quarantined, unstaged task is the headline
 
-The consumer (world-model) maintainer relayed direction; captured as durable spec/decisions
+The consumer (world-model) domain relayed direction; captured as durable spec/decisions
 (not just advice). Key frame: today's world-model results confirmed Crafter's depth wall is
 exploration/credit-bound (even SOTA can't explore to the deep tree) — the strongest motivation
 for crafter-rtfm (reading the recipe is a different route to depth than discovering it). But
@@ -215,7 +215,7 @@ Decisions recorded:
     referent-swap pairs with the learned stub (swap only bites on a learner).
   - design/roadmap.md: the sequencing + priority order (R1 → quarantined stub → pause).
   - requirements.md: binding amendment to §5 referencing the ADRs + build order (applied per
-    the maintainer's relayed steer; requirements is owner:human).
+    the consumer/world-model relayed steer; requirements is meaning-bearing).
 
 INDEX updated (2 ADRs, roadmap). No code change this milestone — direction lock only.
 

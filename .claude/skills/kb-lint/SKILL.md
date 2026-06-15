@@ -25,7 +25,7 @@ Authoritative: `knowledge/_schema/PROCESS.md` §3. Sweep all of `knowledge/` (ex
 
 Output: fix what is mechanical (links, INDEX, template conformance); list what needs
 judgment. Lint may downgrade status on evidence (current -> stale); only the human
-upgrades `owner: human` pages. Finish with a `LOG.md` entry:
+upgrades pages to `current`. Finish with a `LOG.md` entry:
 `## [date] lint | <n> issues, <m> fixed`.
 
 For a large pass, delegate to the **curator** agent.

@@ -1,6 +1,6 @@
 ---
 status: current
-owner: human
+owner: crafter-rtfm
 scope: local
 sources: []
 verified: true
@@ -9,7 +9,7 @@ last_reviewed: 2026-06-14
 
 # Roadmap & sequencing — build to "scientifically complete + self-validated", then pause
 
-The strategic frame for crafter-rtfm, set by the consumer (world-model) maintainer, 2026-06-14.
+The strategic frame for crafter-rtfm, set by the consumer (world-model) domain, 2026-06-14.
 
 ## Why the env is validated, not shelved
 

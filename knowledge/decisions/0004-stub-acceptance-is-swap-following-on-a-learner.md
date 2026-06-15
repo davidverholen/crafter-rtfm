@@ -1,6 +1,6 @@
 ---
 status: current
-owner: human
+owner: crafter-rtfm
 scope: local
 sources: [arxiv:2101.07393]
 verified: true
@@ -9,7 +9,7 @@ last_reviewed: 2026-06-14
 
 # 0004: The learnable stub's acceptance criterion is swap-following ON A LEARNER — not gate-clearing
 
-**Status:** accepted (consumer/world-model maintainer's steer, 2026-06-14). Elaborates
+**Status:** accepted (consumer/world-model steer, 2026-06-14). Elaborates
 [[0002-baselines-are-an-optional-torch-isolated-extra]] and
 [[0003-grounding-metric-and-unstaged-task-are-first-class]].
 

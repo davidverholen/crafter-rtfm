@@ -1,6 +1,6 @@
 ---
 status: current
-owner: human
+owner: crafter-rtfm
 scope: local
 sources: [arxiv:2101.07393]
 verified: true
@@ -9,7 +9,7 @@ last_reviewed: 2026-06-14
 
 # 0003: Grounding (swapped) is a first-class metric; the unstaged task is the rich-world headline
 
-**Status:** accepted (per the consumer/world-model maintainer's steer, 2026-06-14)
+**Status:** accepted (per the consumer/world-model steer, 2026-06-14)
 
 ## Context
 

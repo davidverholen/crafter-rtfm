@@ -19,7 +19,7 @@ operated under the context-architecture model from the whitepaper — see
 | `concepts/` | One page per **field** concept (technique, architecture family, phenomenon) — knowledge that holds independent of this project | `kebab-case.md`, noun phrase |
 | `design/` | This project's own synthesis — the requirements/spec, build strategy, design notes. `scope: local`; ADRs in `decisions/` record the frozen calls these elaborate | `kebab-case.md`, noun phrase |
 | `papers/` | One page per ingested paper | `<firstauthor-or-name>-<year>.md` |
-| `decisions/` | ADRs — human-owned decisions with rationale | `NNNN-<slug>.md`, numbered |
+| `decisions/` | ADRs — frozen project decisions with rationale | `NNNN-<slug>.md`, numbered |
 | `experiments/` | One page per build/validation experiment: hypothesis → setup → result → lesson | `NNNN-<slug>.md` |
 | `sources/` | Raw-source registry (`SOURCES.md`) + intake queue (`QUEUE.md`) | — |
 | `INDEX.md` | Catalog of every page with one-line summary | — |
@@ -32,7 +32,7 @@ Every wiki page starts with YAML frontmatter:
 ```yaml
 ---
 status: stub | draft | current | stale | deprecated
-owner: human | agent          # who may change the *meaning* of this page
+owner: world-model | crafter-rtfm   # the domain that owns this page (in this repo: always crafter-rtfm)
 scope: local | shared          # local = this project only; shared = reusable beyond it
 sources: [arxiv:2505.11962]    # verified source ids from sources/SOURCES.md
 verified: true | false         # were the key claims checked against the source itself?
@@ -60,8 +60,12 @@ Body sections (in order, omit what's empty):
 
 ## Authority rules (the bounded-context part)
 
-- `decisions/` and anything `owner: human` — the agent may **propose** edits (as draft
-  or PR), never silently change meaning. ADRs are immutable once accepted; supersede instead.
+Authority is anchored on page **type** and **status** (not on an authorship role):
+
+- `decisions/` (ADRs) — the agent may **propose** edits (as draft or PR), never silently
+  change meaning. ADRs are immutable once accepted; supersede instead.
+- `design/` and `concepts/` meaning — change via an explicit curation step recorded in
+  LOG.md, not a silent rewrite; a `current` page stays authoritative until then.
 - `experiments/` results — facts; the agent records, never retro-edits outcomes.
 - A page with `verified: false` or `status: stub/stale` must **not** be cited as
   authority in code comments, decisions, or other pages' load-bearing claims.

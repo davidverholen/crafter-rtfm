@@ -334,7 +334,7 @@ def world_grounding_report(
 
     Stages the ritual's precondition identically for every policy, so the only variable is
     manual access — a confound-free A/B (no scripted navigation). The no-text floor is
-    measured WITH staging applied, so it honestly tests the maintainer's caveat that staging
+    measured WITH staging applied, so it honestly tests the staging caveat that staging
     must not prime the state into tripping the achievement.
     """
     kw = {"n_rituals": n_rituals, "length": length, "stage": True, "area": area}

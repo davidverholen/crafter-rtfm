@@ -26,10 +26,10 @@ Authoritative: `knowledge/_schema/PROCESS.md` §1. Checklist:
 4. **Propagate** — update affected pages (requirements links, concept pages, INDEX
    "Wanted pages") and cross-link both directions. A decisive verify-gap finding warrants
    an `experiments/` or `decisions/` page — propose it (don't silently rewrite
-   `owner: human` pages).
+   decisions/requirements/schema).
 5. **Bookkeep** — `INDEX.md` line, `LOG.md` entry (`## [date] ingest | <title>`, pages
    touched).
 
 Authority reminders: every load-bearing claim cites a source id; this page may not cite
-stubs/stale pages as authority; never silently edit `owner: human` pages (requirements,
-decisions, schema) — propose.
+stubs/stale pages as authority; never silently edit decisions/requirements/schema
+without proposing.

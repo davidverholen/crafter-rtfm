@@ -1,6 +1,6 @@
 ---
 status: stub          # stub | draft | current  (draft requires read_state >= skimmed)
-owner: agent
+owner: crafter-rtfm
 scope: shared          # prior-art field knowledge is reusable beyond this project
 sources: [arxiv:XXXX.XXXXX]
 verified: false        # were key claims checked against the source itself?

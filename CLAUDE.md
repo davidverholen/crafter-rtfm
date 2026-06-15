@@ -85,8 +85,8 @@ session must follow:
    the task (minimum needed context — never bulk-load the wiki). For env-design work,
    `design/requirements.md` is authoritative.
 2. **Respect frontmatter**: `status: stub|stale` or `verified: false` pages must not be
-   cited as authority. `owner: human` pages (all of `decisions/`, the requirements, schema)
-   — propose changes, don't silently rewrite meaning.
+   cited as authority. `decisions/`, the requirements, and the schema — propose changes,
+   don't silently rewrite meaning.
 3. **Unread material goes to [`knowledge/sources/QUEUE.md`](knowledge/sources/QUEUE.md)**,
    never directly into wiki pages. Ingestion = `/ingest-source`.
 4. **Route learnings before ending a session** that produced any: validation outcomes →

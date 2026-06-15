@@ -99,7 +99,7 @@ def test_staging_is_required_world_condition_is_nontrivial():
 def test_world_conditioned_staged_gate():
     report = world_grounding_report(EVAL_SEEDS)
     # Pre-registered thresholds (knowledge/experiments/0003-*). Do not weaken to pass.
-    # Crucially, no-text is measured WITH staging applied to it too (maintainer's caveat).
+    # Crucially, no-text is measured WITH staging applied to it too (the staging caveat).
     assert report.oracle_correct >= 0.95, f"oracle must SOLVE: {report.summary()}"
     assert report.notext <= 0.05, f"no-text must FAIL even when staged: {report.summary()}"
     assert report.reader_correct >= 0.95, f"reading must work: {report.summary()}"

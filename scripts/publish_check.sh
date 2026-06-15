@@ -1,42 +1,38 @@
 #!/usr/bin/env bash
-# Depersonalization / public-readiness gate for crafter-rtfm.
-#
-# Tracked files must carry no personal identity (except the LICENSE copyright line),
-# no machine/home-path references — the repo is built to be public-ready (see CLAUDE.md
-# "public-ready" rule and knowledge/_schema/PROCESS.md milestone-verify step).
-#
-# Exit 0 = clean. Exit 1 = a forbidden reference is present (printed with file:line).
+# Public-readiness gate for crafter-rtfm. Scans tracked files for personal/internal
+# references. Generic patterns are inline; personal strings (real name, custom hostnames)
+# live in the gitignored .publish-check.local — one extended-regex per line — so this
+# committed script never contains them. Run at milestone-verify. Exit 1 = findings.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-
-fail=0
-report() { echo "publish_check: FAIL — $1"; fail=1; }
-
-# This script necessarily contains the patterns it searches for; exclude it from all greps.
 self=':!scripts/publish_check.sh'
 
-# Patterns that must never appear in ANY tracked file: personal email, absolute home path.
-if hits=$(git grep -nI -E 'david\.verholen@proton\.me' -- . "$self" 2>/dev/null); then
-  report "personal email in tracked files:"; echo "$hits"
-fi
-if hits=$(git grep -nI -E '/home/[a-z][a-z0-9_-]*' -- . "$self" 2>/dev/null); then
-  report "absolute home path in tracked files:"; echo "$hits"
-fi
-
-# Personal name is allowed ONLY in LICENSE (MIT copyright line); flag it anywhere else.
-if hits=$(git grep -nI -E 'David Verholen' -- . ':!LICENSE' "$self" 2>/dev/null); then
-  report "personal name outside LICENSE:"; echo "$hits"
-fi
-
-# Current machine hostname must not leak into tracked files.
-host=$(hostname 2>/dev/null || true)
-if [ -n "$host" ] && [ "$host" != "localhost" ]; then
-  if hits=$(git grep -nIF "$host" -- . ':!scripts/publish_check.sh' 2>/dev/null); then
-    report "machine hostname '$host' in tracked files:"; echo "$hits"
+fail=0
+scan() { # $1=pattern  $2=extra pathspec (optional)
+  local hits
+  if hits=$(git grep -nIE "$1" -- . "$self" ':!uv.lock' ${2:+"$2"} 2>/dev/null); then
+    echo "publish_check: FAIL — pattern '$1':"; echo "$hits"; fail=1
   fi
+}
+
+# Generic patterns that must never appear in ANY tracked file.
+scan '/home/[a-z][a-z0-9_-]*'                                   # absolute home path
+scan '[a-z0-9._%+-]+@(proton\.me|gmail\.com|googlemail\.com)'   # personal email providers
+scan '192\.168\.[0-9]+\.[0-9]+'                                 # LAN IP
+scan '100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.[0-9]+\.[0-9]+'  # tailscale CGNAT
+scan 'ssh-(rsa|ed25519|ecdsa) AAAA'                            # SSH public key
+
+# Current machine hostname must not leak.
+host=$(hostname 2>/dev/null || true)
+[ -n "$host" ] && [ "$host" != localhost ] && scan "$(printf '%s' "$host")"
+
+# Personal strings from the gitignored local file. The real name is allowed ONLY in
+# LICENSE, so these patterns exclude it.
+if [ -f .publish-check.local ]; then
+  while IFS= read -r p; do
+    [ -n "$p" ] && [ "${p:0:1}" != '#' ] && scan "$p" ':!LICENSE'
+  done < .publish-check.local
 fi
 
-if [ "$fail" -eq 0 ]; then
-  echo "publish_check: OK — no personal/internal references in tracked files"
-fi
+[ "$fail" -eq 0 ] && echo "publish_check: OK — no personal/internal references in tracked files"
 exit "$fail"

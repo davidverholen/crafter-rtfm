@@ -1,6 +1,6 @@
 ---
 status: draft
-owner: human
+owner: crafter-rtfm
 scope: local
 sources: [arxiv:1910.08210]
 verified: false

@@ -52,7 +52,7 @@ manual actively *misleads* it, score(`swapped`) ≤ score(`none`)).
 ## Relationship to the world-model research project
 
 This repo is a **standalone tool domain**. The sibling
-[`world-model`](https://github.com/) research project is one *consumer* and **authored the
+[`world-model`](https://github.com/davidverholen/world-model-lab) research project is one *consumer* and **authored the
 requirements** (it identified the "RTFM paradigm in a rich Crafter world" gap from its
 language-grounding thread). The requirements live here, in
 [`knowledge/design/requirements.md`](knowledge/design/requirements.md), as this repo's own

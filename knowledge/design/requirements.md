@@ -1,6 +1,6 @@
 ---
 status: draft
-owner: human
+owner: crafter-rtfm
 scope: local
 sources: []
 verified: false
@@ -118,7 +118,7 @@ obs mode (pixel default; optional symbolic for cheap ablations).
 - An **oracle** (env exposes the structured rules directly) — upper bound + sanity that the
   task is solvable *with* the info.
 
-**Binding amendment (2026-06-14, maintainer steer — ADRs 0002/0003):**
+**Binding amendment (2026-06-14, consumer/world-model steer — ADRs 0002/0003):**
 - **Learned baselines are an optional, torch-isolated extra** (`crafter-rtfm[baselines]`),
   never in the core or core CI (ADR 0001 holds). The benchmark ships the env + harness +
   *scripted* baselines + a thin learnable reference *stub*; the serious EMMA/LDD-style training

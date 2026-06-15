@@ -55,8 +55,7 @@ Periodic health check (also run after every ~5 ingests):
 - stubs that have been cited as authority anywhere (violation — fix the citing page)
 
 Lint output is a LOG.md entry plus fixes or a fix-list. Lint may downgrade status
-(current → stale) on evidence; only the human upgrades to `current` for
-`owner: human` pages.
+(current → stale) on evidence; only the human upgrades pages to `current`.
 
 ## Learning-signal routing (from experiments and sessions)
 

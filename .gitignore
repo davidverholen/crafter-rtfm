@@ -22,3 +22,4 @@ knowledge/sources/files/
 
 # Local-only, never-committed working context.
 .local/
+.publish-check.local

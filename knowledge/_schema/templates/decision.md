@@ -1,6 +1,6 @@
 ---
 status: current        # accepted ADRs are immutable; supersede instead of editing
-owner: human
+owner: crafter-rtfm
 scope: local
 sources: []
 verified: true

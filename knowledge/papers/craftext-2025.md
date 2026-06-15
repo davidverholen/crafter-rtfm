@@ -1,6 +1,6 @@
 ---
 status: current
-owner: agent
+owner: crafter-rtfm
 scope: shared
 sources: [arxiv:2505.11962]
 verified: true

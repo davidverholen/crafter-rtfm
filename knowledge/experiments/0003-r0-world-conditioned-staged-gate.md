@@ -1,6 +1,6 @@
 ---
 status: draft
-owner: human
+owner: crafter-rtfm
 scope: local
 sources: [arxiv:1910.08210, arxiv:2101.07393]
 verified: false
@@ -12,7 +12,7 @@ last_reviewed: 2026-06-14
 Enriches R0 so triggers are **world-conditioned** — a gesture performed while a Crafter
 world condition holds (e.g. "while facing stone by night, perform `place_plant` `sleep`
 `noop`"). This earns the "rich-world" half of the gap claim. The validation gate uses
-**env-staging** (per the maintainer's steer): the env deterministically arranges the
+**env-staging** (per the consumer/world-model steer): the env deterministically arranges the
 precondition for BOTH the oracle and the no-text agent, so the only variable between solve
 and fail is manual access — a confound-free A/B that needs no scripted Crafter player.
 
@@ -32,7 +32,7 @@ identically for every policy**:
 3. manual-reader (parses the displayed gesture) solves under `correct`, beats no-text;
 4. manual-reader under `swapped` earns ≈0 (wrong gesture → wrong actions).
 
-Maintainer's caveat, explicitly tested: staging must NOT prime the state so that random play
+The documented staging caveat, explicitly tested: staging must NOT prime the state so that random play
 trips the achievement. The no-text floor is measured **with staging applied to it too**; if
 it exceeds 0.05 the gesture is not specific enough (lengthen L).
 
@@ -94,7 +94,7 @@ task genuinely requires reaching the condition).
 
 World-conditioned R0 holds the mandatory-reading property in a **rich-world** setting: the
 achievement ties a randomized gesture to a perceivable Crafter condition, and reading is still
-required (no-text = 0 even when handed the precondition). The maintainer's **env-staging**
+required (no-text = 0 even when handed the precondition). The **env-staging**
 strategy works exactly as intended — a confound-free A/B (oracle vs no-text differ only in
 manual access) without any scripted Crafter player.
 
